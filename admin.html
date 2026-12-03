@@ -1196,21 +1196,18 @@
         detailCortesNum.textContent = String(Number(c.cortes_totales) || 0);
         detailPremiosNum.textContent = String(Number(c.premios_canjeados) || 0);
 
-        // Barra visual de 10 sellos (1-2 Regalo, 3-9 Visitas, 10 Corte Gratis)
+        // Barra visual de 10 sellos (1-2 Regalo, 3 al 10 visitas pagas)
         let barHtml = "";
         for (let i = 1; i <= MAX_SELLOS; i++) {
           const filled = i <= sellos;
           const isGift = i <= INITIAL_SELLOS;
-          const isPrize = i === MAX_SELLOS;
-          const label = isGift ? "R" : isPrize ? "★" : String(i);
-          const title = isGift ? `Casillero ${i} (Regalo)` : isPrize ? "Casillero 10 (Corte Gratis)" : `Casillero ${i}`;
+          const label = isGift ? "R" : String(i);
+          const title = isGift ? `Casillero ${i} (Regalo)` : `Casillero ${i} (Visita paga)`;
 
           barHtml += `
             <div title="${title}" class="h-8 rounded-lg flex items-center justify-center font-display text-xs font-bold ${
               filled
                 ? "bg-[#D4AF37] text-[#0D0D0D]"
-                : isPrize
-                ? "border border-dashed border-[#D4AF37]/70 bg-[#D4AF37]/10 text-[#D4AF37]"
                 : "border border-[#262626] bg-[#0D0D0D] text-[#4D4D4D]"
             }">
               ${label}
@@ -1574,7 +1571,7 @@
           listAlertAlmost.innerHTML = almostList
             .map(function (c) {
               const firstName = getFirstName(c.nombre);
-              const msg = `¡Hola ${firstName}! Te escribimos de Pueblo Esther's Barber Shop. Ya tenés 9 de 10 sellos en tu tarjeta del Club: ¡estás a solo 1 visita (Corte o Corte y Barba) de desbloquear tu Corte GRATIS! Reservá tu próximo turno acá: https://puebloesther.wonoma.com`;
+              const msg = `¡Hola ${firstName}! Te escribimos de Pueblo Esther's Barber Shop. Ya tenés 9 de 10 sellos en tu tarjeta del Club: ¡te falta solo 1 visita (Corte o Corte y Barba) para completar los 10/10 y desbloquear tu próximo Corte GRATIS! Reservá tu turno acá: https://puebloesther.wonoma.com`;
               const waHref = `https://wa.me/${formatWaNumber(c.telefono)}?text=${encodeURIComponent(msg)}`;
 
               return `
