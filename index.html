@@ -177,7 +177,7 @@
         </a>
 
         <!-- Centro (Desktop): Enlaces de navegación -->
-        <nav class="hidden md:flex items-center gap-8" aria-label="Navegación principal">
+        <nav class="hidden md:flex items-center gap-7" aria-label="Navegación principal">
           <a href="#servicios" class="text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors">
             Servicios
           </a>
@@ -189,6 +189,11 @@
           </a>
           <a href="#ubicacion" class="text-sm font-medium text-[#A3A3A3] hover:text-[#F5F5F5] transition-colors">
             Ubicación
+          </a>
+          <a href="club.html"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-sm font-semibold text-[#D4AF37] hover:border-[#D4AF37] hover:bg-[#D4AF37]/20 hover:text-[#E5C158] transition-colors">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true"></span>
+            <span>Club</span>
           </a>
         </nav>
 
@@ -236,6 +241,14 @@
         <a href="#ubicacion"
           class="px-3 py-3 rounded-lg text-base font-medium text-[#F5F5F5] hover:bg-[#161616] hover:text-[#D4AF37] transition-colors">
           Horarios y Ubicación
+        </a>
+        <a href="club.html"
+          class="mt-1 px-3 py-3 rounded-lg border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-base font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/15 flex items-center justify-between transition-colors">
+          <span class="inline-flex items-center gap-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true"></span>
+            <span>Club</span>
+          </span>
+          <span class="text-[11px] font-medium uppercase tracking-wider text-[#E5C158]">Tarjeta virtual →</span>
         </a>
       </div>
     </nav>
@@ -852,10 +865,17 @@
           </div>
         </a>
 
-        <!-- Copyright -->
-        <p class="text-xs sm:text-sm text-[#A3A3A3] text-center">
-          © <span id="current-year">2026</span> Pueblo Esther's Barber Shop. Todos los derechos reservados.
-        </p>
+        <!-- Copyright y Acceso Staff -->
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+          <p class="text-xs sm:text-sm text-[#A3A3A3]">
+            © <span id="current-year">2026</span> Pueblo Esther's Barber Shop. Todos los derechos reservados.
+          </p>
+          <span class="hidden sm:inline text-[#404040]" aria-hidden="true">·</span>
+          <a href="admin.html"
+            class="text-[11px] text-[#666666] hover:text-[#D4AF37] transition-colors">
+            Acceso Staff
+          </a>
+        </div>
 
         <!-- Link a Wonoma -->
         <a href="https://puebloesther.wonoma.com" target="_blank" rel="noopener noreferrer" data-track="Schedule"

@@ -79,9 +79,12 @@
     aria-live="polite"
     class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md opacity-0 -translate-y-2 transition-all duration-200"
   >
-    <div id="toast-inner" class="rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-center gap-2.5">
-      <span id="toast-dot" class="h-2 w-2 rounded-full bg-[#D4AF37] shrink-0"></span>
-      <span id="toast-text"></span>
+    <div id="toast-inner" class="rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-start gap-2.5">
+      <span id="toast-dot" class="mt-1.5 h-2 w-2 rounded-full bg-[#D4AF37] shrink-0"></span>
+      <div class="min-w-0">
+        <span id="toast-text" class="block"></span>
+        <span id="toast-detail" class="hidden mt-1 font-mono text-[11px] text-red-200/80 break-words"></span>
+      </div>
     </div>
   </div>
 
@@ -637,7 +640,17 @@
       const MAX_SELLOS = 8;
       const INACTIVE_DAYS = 25;
 
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const db =
+        window.supabase && typeof window.supabase.createClient === "function"
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+          : null;
+
+      function ensureDb() {
+        if (!db) {
+          throw new Error("El SDK de Supabase (@supabase/supabase-js@2) no pudo cargarse desde el CDN.");
+        }
+        return db;
+      }
 
       /* ----------------------------------------------------------------------
          ESTADO EN MEMORIA
@@ -664,6 +677,7 @@
       const toastInner = document.getElementById("toast-inner");
       const toastDot = document.getElementById("toast-dot");
       const toastText = document.getElementById("toast-text");
+      const toastDetail = document.getElementById("toast-detail");
 
       const btnSync = document.getElementById("btn-sync");
       const syncIcon = document.getElementById("sync-icon");
@@ -791,14 +805,34 @@
         });
       }
 
-      function showToast(message, type) {
+      function formatErrorDetail(error) {
+        if (!error) return "";
+        const parts = [];
+        if (error.code) parts.push(`[${error.code}]`);
+        if (error.status) parts.push(`HTTP ${error.status}`);
+        if (error.message) parts.push(error.message);
+        if (error.details) parts.push(error.details);
+        if (error.hint) parts.push(`Hint: ${error.hint}`);
+        return parts.length > 0 ? parts.join(" · ") : String(error);
+      }
+
+      function showToast(message, type, error) {
         toastText.textContent = message;
-        if (type === "error") {
-          toastInner.className = "rounded-xl border border-red-500/50 bg-[#1B1212] px-4 py-3 text-sm font-medium text-red-200 shadow-2xl shadow-black/75 flex items-center gap-2.5";
-          toastDot.className = "h-2 w-2 rounded-full bg-red-400 shrink-0";
+        const detail = formatErrorDetail(error);
+        if (detail) {
+          toastDetail.textContent = "Detalle técnico: " + detail;
+          toastDetail.classList.remove("hidden");
         } else {
-          toastInner.className = "rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-center gap-2.5";
-          toastDot.className = "h-2 w-2 rounded-full bg-[#D4AF37] shrink-0";
+          toastDetail.textContent = "";
+          toastDetail.classList.add("hidden");
+        }
+
+        if (type === "error") {
+          toastInner.className = "rounded-xl border border-red-500/50 bg-[#1B1212] px-4 py-3 text-sm font-medium text-red-200 shadow-2xl shadow-black/75 flex items-start gap-2.5";
+          toastDot.className = "mt-1.5 h-2 w-2 rounded-full bg-red-400 shrink-0";
+        } else {
+          toastInner.className = "rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-start gap-2.5";
+          toastDot.className = "mt-1.5 h-2 w-2 rounded-full bg-[#D4AF37] shrink-0";
         }
         toast.classList.remove("opacity-0", "-translate-y-2");
         toast.classList.add("opacity-100", "translate-y-0");
@@ -806,7 +840,7 @@
         toastTimer = setTimeout(function () {
           toast.classList.add("opacity-0", "-translate-y-2");
           toast.classList.remove("opacity-100", "translate-y-0");
-        }, 3200);
+        }, detail ? 6500 : 3200);
       }
 
       /* ----------------------------------------------------------------------
@@ -903,7 +937,7 @@
       async function loadClients() {
         syncIcon.classList.add("animate-spin");
         try {
-          const { data, error } = await db
+          const { data, error } = await ensureDb()
             .from("clientes")
             .select("*")
             .order("ultima_visita", { ascending: false, nullsFirst: false })
@@ -927,9 +961,16 @@
               clearSelectedClient();
             }
           }
-        } catch (err) {
-          console.error(err);
-          showToast("Error al cargar clientes desde Supabase.", "error");
+        } catch (error) {
+          console.error(error);
+          const detail = formatErrorDetail(error);
+          clientsList.innerHTML = `
+            <li class="p-5 text-center text-sm text-red-300 space-y-1.5">
+              <span class="block font-medium">Error al conectar con Supabase.</span>
+              <span class="block font-mono text-[11px] text-red-200/80 break-words">Detalle técnico: ${escapeHtml(detail)}</span>
+            </li>
+          `;
+          showToast("Error al cargar clientes desde Supabase.", "error", error);
         } finally {
           setTimeout(function () {
             syncIcon.classList.remove("animate-spin");
@@ -1137,7 +1178,7 @@
       async function loadClientHistory(clienteId) {
         detailHistory.innerHTML = `<li class="text-[#737373]">Cargando historial...</li>`;
         try {
-          const { data, error } = await db
+          const { data, error } = await ensureDb()
             .from("movimientos")
             .select("*")
             .eq("cliente_id", clienteId)
@@ -1183,9 +1224,14 @@
               `;
             })
             .join("");
-        } catch (err) {
-          console.error(err);
-          detailHistory.innerHTML = `<li class="text-red-400">No se pudo cargar el historial.</li>`;
+        } catch (error) {
+          console.error(error);
+          detailHistory.innerHTML = `
+            <li class="text-red-300 space-y-1">
+              <span class="block">No se pudo cargar el historial.</span>
+              <span class="block font-mono text-[10px] text-red-200/80 break-words">Detalle técnico: ${escapeHtml(formatErrorDetail(error))}</span>
+            </li>
+          `;
         }
       }
 
@@ -1223,7 +1269,7 @@
 
         setActionsBusy(true);
         try {
-          const { error: updErr } = await db
+          const { error: updErr } = await ensureDb()
             .from("clientes")
             .update({
               sellos: newSellos,
@@ -1234,7 +1280,7 @@
 
           if (updErr) throw updErr;
 
-          const { error: movErr } = await db.from("movimientos").insert([
+          const { error: movErr } = await ensureDb().from("movimientos").insert([
             {
               cliente_id: cliente.id,
               tipo: "corte",
@@ -1253,9 +1299,9 @@
 
           await loadClients();
           await loadClientHistory(cliente.id);
-        } catch (err) {
-          console.error(err);
-          showToast("No se pudo registrar el corte.", "error");
+        } catch (error) {
+          console.error(error);
+          showToast("No se pudo registrar el corte.", "error", error);
         } finally {
           setActionsBusy(false);
         }
@@ -1285,7 +1331,7 @@
         const newPremios = (Number(cliente.premios_canjeados) || 0) + 1;
 
         try {
-          const { error: updErr } = await db
+          const { error: updErr } = await ensureDb()
             .from("clientes")
             .update({
               sellos: 0,
@@ -1296,7 +1342,7 @@
 
           if (updErr) throw updErr;
 
-          const { error: movErr } = await db.from("movimientos").insert([
+          const { error: movErr } = await ensureDb().from("movimientos").insert([
             {
               cliente_id: cliente.id,
               tipo: "canje_9no_gratis",
@@ -1311,9 +1357,9 @@
 
           await loadClients();
           await loadClientHistory(cliente.id);
-        } catch (err) {
-          console.error(err);
-          showToast("Error al canjear el premio.", "error");
+        } catch (error) {
+          console.error(error);
+          showToast("Error al canjear el premio.", "error", error);
         } finally {
           setActionsBusy(false);
         }
@@ -1329,14 +1375,14 @@
         const nowIso = new Date().toISOString();
 
         try {
-          const { error: updErr } = await db
+          const { error: updErr } = await ensureDb()
             .from("clientes")
             .update({ ultima_visita: nowIso })
             .eq("id", cliente.id);
 
           if (updErr) throw updErr;
 
-          const { error: movErr } = await db.from("movimientos").insert([
+          const { error: movErr } = await ensureDb().from("movimientos").insert([
             {
               cliente_id: cliente.id,
               tipo: "visita_sin_sello",
@@ -1349,9 +1395,9 @@
           showToast(`Visita sin sello registrada para ${cliente.nombre}.`);
           await loadClients();
           await loadClientHistory(cliente.id);
-        } catch (err) {
-          console.error(err);
-          showToast("No se pudo registrar la visita.", "error");
+        } catch (error) {
+          console.error(error);
+          showToast("No se pudo registrar la visita.", "error", error);
         } finally {
           setActionsBusy(false);
         }
@@ -1518,19 +1564,21 @@
         // Si no está en caché, consultar directo a Supabase por si acaba de registrarse
         if (!found) {
           try {
-            const { data } = await db
+            const { data, error } = await ensureDb()
               .from("clientes")
               .select("*")
               .eq("telefono", phone)
               .maybeSingle();
+            if (error) throw error;
             if (data) {
               await loadClients();
               found = allClients.find(function (c) {
                 return c.id === data.id;
               }) || data;
             }
-          } catch (err) {
-            console.error(err);
+          } catch (error) {
+            console.error(error);
+            showToast("Error consultando el QR en Supabase.", "error", error);
           }
         }
 
@@ -1674,7 +1722,7 @@
           const initialSellos = hasRef ? 1 : 0;
 
           // 1. Crear nuevo cliente
-          const { data: created, error: createErr } = await db
+          const { data: created, error: createErr } = await ensureDb()
             .from("clientes")
             .insert([
               {
@@ -1698,7 +1746,7 @@
             const refDelta = refNewSellos - refOldSellos;
 
             if (refDelta > 0) {
-              const { error: refUpdErr } = await db
+              const { error: refUpdErr } = await ensureDb()
                 .from("clientes")
                 .update({ sellos: refNewSellos })
                 .eq("id", selectedReferrer.id);
@@ -1723,7 +1771,7 @@
               },
             ];
 
-            const { error: movErr } = await db.from("movimientos").insert(movimientosReferido);
+            const { error: movErr } = await ensureDb().from("movimientos").insert(movimientosReferido);
             if (movErr) throw movErr;
           }
 
@@ -1739,12 +1787,18 @@
               ? `¡${nombre} registrado! +1 sello bonificado a ambos.`
               : `¡${nombre} registrado en el Club!`
           );
-        } catch (err) {
-          console.error(err);
-          newClientError.textContent =
-            err && err.code === "23505"
+        } catch (error) {
+          console.error(error);
+          const baseMsg =
+            error && error.code === "23505"
               ? "Ese número de WhatsApp ya existe en la base de datos."
               : "No se pudo guardar el cliente. Revisá la conexión.";
+          const detail = formatErrorDetail(error);
+          newClientError.innerHTML =
+            `<span class="block">${escapeHtml(baseMsg)}</span>` +
+            (detail
+              ? `<span class="block mt-1 font-mono text-[11px] text-red-200/80 break-words">Detalle técnico: ${escapeHtml(detail)}</span>`
+              : "");
           newClientError.classList.remove("hidden");
         } finally {
           btnSaveNewClient.disabled = false;

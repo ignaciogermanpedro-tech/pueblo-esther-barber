@@ -474,7 +474,10 @@
       const STORAGE_KEY = "pe_club_telefono";
       const MAX_SELLOS = 8;
 
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const db =
+        window.supabase && typeof window.supabase.createClient === "function"
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+          : null;
 
       /* ----------------------------------------------------------------------
          REFERENCIAS DOM
@@ -530,15 +533,40 @@
         return String(raw || "").replace(/\D/g, "");
       }
 
-      function showError(el, message) {
+      function formatErrorDetail(error) {
+        if (!error) return "";
+        const parts = [];
+        if (error.code) parts.push(`[${error.code}]`);
+        if (error.status) parts.push(`HTTP ${error.status}`);
+        if (error.message) parts.push(error.message);
+        if (error.details) parts.push(error.details);
+        if (error.hint) parts.push(`Hint: ${error.hint}`);
+        return parts.length > 0 ? parts.join(" · ") : String(error);
+      }
+
+      function showError(el, message, error) {
         if (!el) return;
         if (!message) {
           el.textContent = "";
           el.classList.add("hidden");
-        } else {
-          el.textContent = message;
-          el.classList.remove("hidden");
+          return;
         }
+
+        el.textContent = "";
+        const msgSpan = document.createElement("span");
+        msgSpan.className = "block";
+        msgSpan.textContent = message;
+        el.appendChild(msgSpan);
+
+        const detail = formatErrorDetail(error);
+        if (detail) {
+          const techSpan = document.createElement("span");
+          techSpan.className = "block mt-1 font-mono text-[11px] text-red-200/80 break-words";
+          techSpan.textContent = "Detalle técnico: " + detail;
+          el.appendChild(techSpan);
+        }
+
+        el.classList.remove("hidden");
       }
 
       function setView(viewName) {
@@ -656,8 +684,15 @@
       /* ----------------------------------------------------------------------
          CONSULTAS A SUPABASE
          ---------------------------------------------------------------------- */
+      function ensureDb() {
+        if (!db) {
+          throw new Error("El SDK de Supabase (@supabase/supabase-js@2) no pudo cargarse desde el CDN.");
+        }
+        return db;
+      }
+
       async function fetchClientByPhone(telefono) {
-        const { data, error } = await db
+        const { data, error } = await ensureDb()
           .from("clientes")
           .select("*")
           .eq("telefono", telefono)
@@ -668,7 +703,7 @@
       }
 
       async function createClient(nombre, telefono) {
-        const { data, error } = await db
+        const { data, error } = await ensureDb()
           .from("clientes")
           .insert([
             {
@@ -723,9 +758,9 @@
             showError(registerError, "");
             inputName.focus();
           }
-        } catch (err) {
-          console.error(err);
-          showError(phoneError, "No pudimos conectar con el Club. Intentá nuevamente en unos segundos.");
+        } catch (error) {
+          console.error(error);
+          showError(phoneError, "No pudimos conectar con el Club. Intentá nuevamente en unos segundos.", error);
         } finally {
           btnSubmitPhone.disabled = false;
           btnSubmitPhone.querySelector("span").textContent = "VER MI TARJETA";
@@ -756,10 +791,10 @@
           const nuevo = await createClient(nombre, pendingPhone);
           localStorage.setItem(STORAGE_KEY, nuevo.telefono);
           renderCard(nuevo);
-        } catch (err) {
-          console.error(err);
+        } catch (error) {
+          console.error(error);
           // Si justo existía por concurrencia, lo cargamos
-          if (err && err.code === "23505") {
+          if (error && error.code === "23505") {
             const existing = await fetchClientByPhone(pendingPhone);
             if (existing) {
               localStorage.setItem(STORAGE_KEY, existing.telefono);
@@ -767,7 +802,7 @@
               return;
             }
           }
-          showError(registerError, "Hubo un problema al registrarte. Revisá tu conexión e intentá de nuevo.");
+          showError(registerError, "Hubo un problema al registrarte. Revisá tu conexión e intentá de nuevo.", error);
         } finally {
           btnSubmitRegister.disabled = false;
           btnSubmitRegister.querySelector("span").textContent = "ACTIVAR MI TARJETA GRATIS";
@@ -838,10 +873,10 @@
             localStorage.removeItem(STORAGE_KEY);
             setView("auth");
           }
-        } catch (err) {
-          console.error(err);
+        } catch (error) {
+          console.error(error);
           setView("auth");
-          showError(phoneError, "No pudimos recuperar tu sesión automáticamente. Ingresá tu WhatsApp.");
+          showError(phoneError, "No pudimos recuperar tu sesión automáticamente. Ingresá tu WhatsApp.", error);
         }
       }
 
