@@ -7,7 +7,7 @@
   <title>Club de Pueblo Esther's | Tarjeta Virtual de Fidelidad</title>
   <meta
     name="description"
-    content="Tu tarjeta virtual de fidelidad en Pueblo Esther's Barber Shop. Sumá 8 cortes y llevate el 9.º corte GRATIS."
+    content="Tu tarjeta virtual de fidelidad en Pueblo Esther's Barber Shop. Arrancás con 2 sellos de regalo: completá 8 visitas pagas y llevate 1 Corte GRATIS."
   />
 
   <!-- Google Fonts (idénticas a la landing principal) -->
@@ -188,7 +188,7 @@
           Tu tarjeta virtual de fidelidad
         </h1>
         <p class="mt-2.5 text-sm text-[#A3A3A3] leading-relaxed">
-          Sumá 8 cortes pagos y llevate tu <strong class="text-[#D4AF37] font-semibold">9.º corte GRATIS</strong>. Sin apps ni tarjetas de papel.
+          Arrancás con <strong class="text-[#D4AF37] font-semibold">2 sellos de regalo</strong>. Completá 8 visitas pagas (Corte o Corte y Barba) y llevate <strong class="text-[#D4AF37] font-semibold">1 Corte GRATIS</strong>.
         </p>
       </div>
 
@@ -283,12 +283,12 @@
       <!-- Beneficios breves -->
       <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
         <div class="rounded-xl border border-[#262626] bg-[#161616]/80 p-3">
-          <span class="block font-display text-xl font-bold text-[#D4AF37]">8+1</span>
-          <span class="block text-[11px] text-[#A3A3A3] mt-0.5 leading-tight">9.º corte gratis</span>
+          <span class="block font-display text-xl font-bold text-[#D4AF37]">2+8</span>
+          <span class="block text-[11px] text-[#A3A3A3] mt-0.5 leading-tight">2 sellos regalo + 8 visitas</span>
         </div>
         <div class="rounded-xl border border-[#262626] bg-[#161616]/80 p-3">
-          <span class="block font-display text-xl font-bold text-[#D4AF37]">QR</span>
-          <span class="block text-[11px] text-[#A3A3A3] mt-0.5 leading-tight">Escaneo rápido</span>
+          <span class="block font-display text-xl font-bold text-[#D4AF37]">GRATIS</span>
+          <span class="block text-[11px] text-[#A3A3A3] mt-0.5 leading-tight">1 Corte al llegar a 10</span>
         </div>
         <div class="rounded-xl border border-[#262626] bg-[#161616]/80 p-3">
           <span class="block font-display text-xl font-bold text-[#D4AF37]">+1</span>
@@ -301,7 +301,7 @@
          VISTA 2: TARJETA VIRTUAL DEL CLIENTE
          ======================================================================= -->
     <section id="view-card" class="hidden space-y-5">
-      <!-- Banner brillante de premio listo (solo visible en 8/8 sellos) -->
+      <!-- Banner brillante de premio listo (solo visible en 10/10 sellos) -->
       <div
         id="reward-banner"
         class="hidden rounded-2xl border border-[#D4AF37] bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#D4AF37] p-4 text-center text-[#0D0D0D] shadow-xl shadow-[#D4AF37]/25"
@@ -310,7 +310,7 @@
           ★ ¡PRÓXIMO CORTE GRATIS! ★
         </p>
         <p class="text-xs sm:text-sm font-semibold text-[#0D0D0D]/85 mt-0.5">
-          Completaste tus 8 sellos. Mostrá tu QR al barbero para canjearlo.
+          Completaste tus 10 sellos. Mostrá tu QR al barbero para canjear 1 Corte GRATIS (si sumás barba, abonás solo la diferencia).
         </p>
       </div>
 
@@ -339,7 +339,7 @@
               id="card-progress-pill"
               class="inline-flex items-center rounded-full border border-[#D4AF37]/45 bg-[#0D0D0D]/85 px-3 py-1 font-display text-sm font-bold tracking-wider text-[#D4AF37]"
             >
-              0 / 8
+              2 / 10
             </span>
             <span class="block text-[10px] uppercase tracking-[0.16em] text-[#737373] mt-1">
               Sellos
@@ -347,20 +347,20 @@
           </div>
         </div>
 
-        <!-- Grilla de 8 Casilleros de Sellos -->
+        <!-- Grilla de 10 Casilleros de Sellos (Progreso Dotado: 2 Regalo + 8 Visitas) -->
         <div class="relative mt-5">
-          <div id="stamps-grid" class="grid grid-cols-4 gap-2.5 sm:gap-3" aria-label="Progreso de sellos">
+          <div id="stamps-grid" class="grid grid-cols-5 gap-2 sm:gap-2.5" aria-label="Progreso de 10 sellos">
             <!-- Renderizado dinámicamente por JS -->
           </div>
 
-          <!-- 9.º Casillero Especial Destacado -->
+          <!-- Estado de progreso y premio destacado -->
           <div
-            id="ninth-slot"
+            id="progress-callout"
             class="mt-3.5 rounded-2xl border border-dashed border-[#D4AF37]/50 bg-[#0D0D0D]/85 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all duration-300"
           >
             <div class="flex items-center gap-3 min-w-0">
               <div
-                id="ninth-slot-icon"
+                id="progress-callout-icon"
                 class="shrink-0 h-11 w-11 rounded-xl border border-[#D4AF37]/40 bg-[#161616] flex items-center justify-center text-[#D4AF37]"
               >
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
@@ -368,21 +368,34 @@
                 </svg>
               </div>
               <div class="min-w-0">
-                <p id="ninth-slot-title" class="font-display text-base sm:text-lg font-bold uppercase tracking-wider text-[#D4AF37]">
-                  9.º Corte Gratis
+                <p id="progress-callout-title" class="font-display text-base sm:text-lg font-bold uppercase tracking-wider text-[#D4AF37]">
+                  ¡CORTE GRATIS!
                 </p>
-                <p id="ninth-slot-subtitle" class="text-xs text-[#A3A3A3] leading-snug">
-                  Te faltan 8 cortes para desbloquearlo
+                <p id="progress-callout-subtitle" class="text-xs text-[#A3A3A3] leading-snug">
+                  Arrancás con 2 sellos de regalo. ¡Te faltan 8 visitas para tu corte gratis!
                 </p>
               </div>
             </div>
             <span
-              id="ninth-slot-badge"
+              id="progress-callout-badge"
               class="shrink-0 rounded-lg border border-[#262626] bg-[#161616] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]"
             >
-              Premio
+              10/10
             </span>
           </div>
+
+          <!-- Vencimiento a 12 meses -->
+          <div
+            id="card-expiry-box"
+            class="mt-3 rounded-xl border border-[#262626] bg-[#0D0D0D]/75 px-3.5 py-2.5 text-center text-xs text-[#A3A3A3]"
+          >
+            Válida por 12 meses desde tu primer sello.
+          </div>
+
+          <!-- Aclaración de servicios que suman vs. premio -->
+          <p class="mt-2.5 text-center text-[11px] text-[#737373] leading-relaxed">
+            Suman sello los servicios de <strong class="text-[#A3A3A3]">Corte</strong> y <strong class="text-[#A3A3A3]">Corte y Barba</strong>. El premio al llegar a 10 sellos es <strong class="text-[#D4AF37]">1 Corte GRATIS</strong> (si sumás barba ese día, abonás solo la diferencia).
+          </p>
         </div>
 
         <!-- Mini métricas del miembro -->
@@ -451,10 +464,11 @@
       </div>
     </section>
 
-    <!-- Letra chica legal y condiciones al pie -->
-    <footer class="mt-10 pt-5 border-t border-[#262626]/80 text-center space-y-2">
-      <p class="text-[11px] sm:text-xs text-[#737373] leading-relaxed">
-        Válido únicamente para servicios de corte. No acumulable con Planes Prepagos.
+    <!-- Comunicación positiva de Planes Prepagos y pie -->
+    <footer class="mt-10 pt-5 border-t border-[#262626]/80 text-center space-y-2.5">
+      <p class="text-xs text-[#A3A3A3] leading-relaxed">
+        Beneficio exclusivo para clientes por visita (Corte o Corte y Barba). Si preferís ahorrar todos los meses con tarifa fija, consultá por nuestros
+        <a href="./index.html#servicios" class="text-[#D4AF37] hover:text-[#E5C158] underline underline-offset-2 font-medium">Planes Prepagos</a>.
       </p>
       <p class="text-[11px] text-[#525252]">
         Pueblo Esther's Barber Shop · Ruta 21 y 12 de Octubre, Pueblo Esther
@@ -472,7 +486,8 @@
       const SUPABASE_URL = "https://rxltwzgaksczwpxmliuj.supabase.co";
       const SUPABASE_KEY = "sb_publishable_kT-EemqXNJ1LiUKdyU0YHw_iwqHgIAN";
       const STORAGE_KEY = "pe_club_telefono";
-      const MAX_SELLOS = 8;
+      const INITIAL_SELLOS = 2;
+      const MAX_SELLOS = 10;
 
       const db =
         window.supabase && typeof window.supabase.createClient === "function"
@@ -512,11 +527,12 @@
       const cardClientPhone = document.getElementById("card-client-phone");
       const cardProgressPill = document.getElementById("card-progress-pill");
       const stampsGrid = document.getElementById("stamps-grid");
-      const ninthSlot = document.getElementById("ninth-slot");
-      const ninthSlotIcon = document.getElementById("ninth-slot-icon");
-      const ninthSlotTitle = document.getElementById("ninth-slot-title");
-      const ninthSlotSubtitle = document.getElementById("ninth-slot-subtitle");
-      const ninthSlotBadge = document.getElementById("ninth-slot-badge");
+      const progressCallout = document.getElementById("progress-callout");
+      const progressCalloutIcon = document.getElementById("progress-callout-icon");
+      const progressCalloutTitle = document.getElementById("progress-callout-title");
+      const progressCalloutSubtitle = document.getElementById("progress-callout-subtitle");
+      const progressCalloutBadge = document.getElementById("progress-callout-badge");
+      const cardExpiryBox = document.getElementById("card-expiry-box");
       const statCortesTotales = document.getElementById("stat-cortes-totales");
       const statPremiosCanjeados = document.getElementById("stat-premios-canjeados");
       const qrContainer = document.getElementById("qr-container");
@@ -581,23 +597,60 @@
         linkHomeHeader.classList.toggle("hidden", isCard);
       }
 
-      // Ícono SVG de tijera de barbería para los 8 casilleros
+      function getExpiryDateIso() {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() + 1);
+        return d.toISOString();
+      }
+
+      function formatDateDMY(isoDate) {
+        if (!isoDate) return "";
+        const d = new Date(isoDate);
+        if (Number.isNaN(d.getTime())) return "";
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+
+      function isExpired(isoDate) {
+        if (!isoDate) return false;
+        const t = new Date(isoDate).getTime();
+        return !Number.isNaN(t) && t < Date.now();
+      }
+
+      // Ícono SVG de regalo para casilleros 1 y 2 (Progreso Dotado) y 10 (Premio)
+      function giftSvg(filled, highlight) {
+        const cls = filled
+          ? "text-[#0D0D0D]"
+          : highlight
+          ? "text-[#D4AF37]"
+          : "text-[#3D3D3D]";
+        return `
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 ${cls}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${filled ? "2.1" : "1.8"}" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+          </svg>
+        `;
+      }
+
+      // Ícono SVG de tijera de barbería para los casilleros de visitas pagas
       function scissorsSvg(filled) {
         return `
-          <svg class="w-5 h-5 sm:w-6 sm:h-6 ${filled ? "text-[#0D0D0D]" : "text-[#3D3D3D]"}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${filled ? "2.1" : "1.6"}" aria-hidden="true">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 ${filled ? "text-[#0D0D0D]" : "text-[#3D3D3D]"}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${filled ? "2.1" : "1.6"}" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.848 8.25l1.536.887M7.848 8.25a3 3 0 11-5.196-3 3 3 0 015.196 3zm1.536.887a2.165 2.165 0 011.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l2.077 1.199M7.848 15.75l1.536-.887m-1.536.887a3 3 0 11-5.196 3 3 3 0 015.196-3zm1.536-.887a2.165 2.165 0 001.083-1.838c.005-.352.054-.695.14-1.025m-1.223 2.863l2.077-1.199m0-3.328a4.323 4.323 0 012.068-1.379l5.325-1.628a4.5 4.5 0 012.48-.044l.803.215-7.794 4.5m-2.882-1.664A4.331 4.331 0 0010.607 12m3.736 0l7.794 4.5-.802.215a4.5 4.5 0 01-2.48-.043l-5.326-1.629a4.324 4.324 0 01-2.068-1.379M14.343 12l-2.882 1.664" />
           </svg>
         `;
       }
 
       /* ----------------------------------------------------------------------
-         RENDER DE TARJETA VIRTUAL + QR
+         RENDER DE TARJETA VIRTUAL + QR (10 CASILLEROS · PROGRESO DOTADO)
          ---------------------------------------------------------------------- */
       function renderCard(cliente) {
         currentClient = cliente;
         const sellos = Math.max(0, Math.min(MAX_SELLOS, Number(cliente.sellos) || 0));
-        const hasFreeCut = sellos >= MAX_SELLOS;
-        const faltantes = MAX_SELLOS - sellos;
+        const expired = isExpired(cliente.vence_en);
+        const hasFreeCut = !expired && sellos >= MAX_SELLOS;
+        const faltantes = Math.max(0, MAX_SELLOS - sellos);
 
         cardClientName.textContent = cliente.nombre || "Miembro del Club";
         cardClientPhone.textContent = "WhatsApp: " + cliente.telefono;
@@ -606,58 +659,107 @@
         statCortesTotales.textContent = String(Number(cliente.cortes_totales) || 0);
         statPremiosCanjeados.textContent = String(Number(cliente.premios_canjeados) || 0);
 
-        // Iluminación especial al llegar a 8 sellos
+        // Iluminación especial al llegar a 10 sellos (ciclo vigente)
         rewardBanner.classList.toggle("hidden", !hasFreeCut);
         loyaltyCard.classList.toggle("loyalty-card-reward", hasFreeCut);
 
-        // 8 casilleros de sellos
+        // 10 casilleros: 1-2 Regalo, 3-9 Visitas pagas, 10 ¡CORTE GRATIS!
         let html = "";
         for (let i = 1; i <= MAX_SELLOS; i++) {
           const filled = i <= sellos;
+          const isGiftSlot = i <= INITIAL_SELLOS;
+          const isPrizeSlot = i === MAX_SELLOS;
+
+          let tileClasses = "";
+          if (filled) {
+            tileClasses = "stamp-filled border border-[#F2D57E]";
+          } else if (isPrizeSlot) {
+            tileClasses = "border-2 border-dashed border-[#D4AF37]/75 bg-[#D4AF37]/10";
+          } else {
+            tileClasses = "border border-dashed border-[#2E2E2E] bg-[#0D0D0D]/90";
+          }
+
+          const iconHtml = isGiftSlot || isPrizeSlot
+            ? giftSvg(filled, isPrizeSlot)
+            : scissorsSvg(filled);
+
+          let bottomLabel = String(i);
+          let labelClass = filled ? "text-[#0D0D0D]/85" : "text-[#4D4D4D]";
+          if (isGiftSlot) {
+            bottomLabel = "Regalo";
+            labelClass = filled ? "text-[#0D0D0D] text-[8px] sm:text-[9px] uppercase tracking-wider" : "text-[#737373] text-[8px] sm:text-[9px] uppercase";
+          } else if (isPrizeSlot) {
+            bottomLabel = "GRATIS";
+            labelClass = filled ? "text-[#0D0D0D] text-[8px] sm:text-[9px] uppercase tracking-wider" : "text-[#D4AF37] text-[8px] sm:text-[9px] uppercase tracking-wider";
+          }
+
           html += `
             <div
-              class="relative aspect-square rounded-2xl flex flex-col items-center justify-center transition-all duration-300 ${
-                filled
-                  ? "stamp-filled border border-[#F2D57E]"
-                  : "border border-dashed border-[#2E2E2E] bg-[#0D0D0D]/90"
-              }"
-              aria-label="Sello ${i}: ${filled ? "completado" : "pendiente"}"
+              class="relative aspect-square rounded-2xl flex flex-col items-center justify-center p-1 text-center transition-all duration-300 ${tileClasses}"
+              aria-label="Casillero ${i}${isGiftSlot ? " (Regalo)" : isPrizeSlot ? " (¡CORTE GRATIS!)" : ""}: ${filled ? "completado" : "pendiente"}"
             >
-              ${scissorsSvg(filled)}
-              <span class="mt-1 font-display text-[11px] font-bold tracking-wider ${
-                filled ? "text-[#0D0D0D]/80" : "text-[#4D4D4D]"
-              }">
-                ${i}
+              ${iconHtml}
+              <span class="mt-0.5 font-display text-[10px] sm:text-[11px] font-bold leading-none ${labelClass}">
+                ${bottomLabel}
               </span>
             </div>
           `;
         }
         stampsGrid.innerHTML = html;
 
-        // 9.º casillero especial
-        if (hasFreeCut) {
-          ninthSlot.className =
+        // Bloque destacado de progreso y casillero 10 (¡CORTE GRATIS!)
+        if (expired) {
+          progressCallout.className =
+            "mt-3.5 rounded-2xl border border-amber-500/50 bg-amber-500/10 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all duration-300";
+          progressCalloutIcon.className =
+            "shrink-0 h-11 w-11 rounded-xl border border-amber-400/50 bg-[#161616] flex items-center justify-center text-amber-300";
+          progressCalloutTitle.textContent = "Ciclo vencido";
+          progressCalloutSubtitle.textContent = "En tu próxima visita se renueva automáticamente con 2 sellos de regalo por 12 meses más.";
+          progressCalloutBadge.textContent = "RENOVAR";
+          progressCalloutBadge.className =
+            "shrink-0 rounded-lg border border-amber-400/50 bg-[#0D0D0D] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300";
+        } else if (hasFreeCut) {
+          progressCallout.className =
             "mt-3.5 rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-r from-[#D4AF37]/25 via-[#D4AF37]/15 to-[#D4AF37]/25 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all duration-300";
-          ninthSlotIcon.className =
+          progressCalloutIcon.className =
             "shrink-0 h-11 w-11 rounded-xl bg-[#D4AF37] text-[#0D0D0D] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30";
-          ninthSlotTitle.textContent = "¡PRÓXIMO CORTE GRATIS!";
-          ninthSlotSubtitle.textContent = "Presentá tu QR en el local para canjear tu 9.º corte";
-          ninthSlotBadge.textContent = "DESBLOQUEADO";
-          ninthSlotBadge.className =
+          progressCalloutTitle.textContent = "¡CORTE GRATIS!";
+          progressCalloutSubtitle.textContent = "Completaste los 10 sellos. Presentá tu QR para canjear 1 Corte GRATIS (si sumás barba, abonás solo la diferencia).";
+          progressCalloutBadge.textContent = "DISPONIBLE";
+          progressCalloutBadge.className =
             "shrink-0 rounded-lg bg-[#D4AF37] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#0D0D0D]";
         } else {
-          ninthSlot.className =
+          progressCallout.className =
             "mt-3.5 rounded-2xl border border-dashed border-[#D4AF37]/45 bg-[#0D0D0D]/85 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all duration-300";
-          ninthSlotIcon.className =
+          progressCalloutIcon.className =
             "shrink-0 h-11 w-11 rounded-xl border border-[#D4AF37]/40 bg-[#161616] flex items-center justify-center text-[#D4AF37]";
-          ninthSlotTitle.textContent = "9.º Corte Gratis";
-          ninthSlotSubtitle.textContent =
-            faltantes === 1
-              ? "¡Estás a solo 1 corte de desbloquear tu premio!"
-              : `Te faltan ${faltantes} cortes para desbloquearlo`;
-          ninthSlotBadge.textContent = "PREMIO";
-          ninthSlotBadge.className =
-            "shrink-0 rounded-lg border border-[#262626] bg-[#161616] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A3A3A3]";
+          progressCalloutTitle.textContent = "Casillero 10 · ¡CORTE GRATIS!";
+          if (sellos <= INITIAL_SELLOS) {
+            progressCalloutSubtitle.textContent = `Arrancás con ${sellos} sellos de regalo. ¡Te faltan ${faltantes} visitas para tu corte gratis!`;
+          } else if (faltantes === 1) {
+            progressCalloutSubtitle.textContent = "¡Estás a solo 1 visita de desbloquear tu Corte GRATIS!";
+          } else {
+            progressCalloutSubtitle.textContent = `¡Te faltan ${faltantes} visitas para tu corte gratis!`;
+          }
+          progressCalloutBadge.textContent = `${sellos}/10`;
+          progressCalloutBadge.className =
+            "shrink-0 rounded-lg border border-[#262626] bg-[#161616] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]";
+        }
+
+        // Vencimiento a 12 meses debajo de los casilleros
+        const expiryFormatted = formatDateDMY(cliente.vence_en);
+        if (expired && expiryFormatted) {
+          cardExpiryBox.className =
+            "mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-center text-xs text-red-200";
+          cardExpiryBox.textContent = `Tu ciclo venció el ${expiryFormatted}. Se renueva automáticamente en tu próxima visita.`;
+        } else if (expiryFormatted) {
+          cardExpiryBox.className =
+            "mt-3 rounded-xl border border-[#262626] bg-[#0D0D0D]/75 px-3.5 py-2.5 text-center text-xs text-[#A3A3A3]";
+          cardExpiryBox.textContent = `Válida hasta: ${expiryFormatted} (12 meses desde tu primer sello)`;
+        } else {
+          cardExpiryBox.className =
+            "mt-3 rounded-xl border border-[#262626] bg-[#0D0D0D]/75 px-3.5 py-2.5 text-center text-xs text-[#A3A3A3]";
+          cardExpiryBox.textContent = "Válida por 12 meses desde tu primer sello";
         }
 
         // Generar Código QR con el teléfono limpio del cliente
@@ -675,7 +777,7 @@
         qrPhoneLabel.textContent = "ID · " + cliente.telefono;
 
         // Botón "Invitar a un amigo por WhatsApp"
-        const inviteText = `¡Hola! Te invito a Pueblo Esther's Barber Shop (Ruta 21 y 12 de Octubre). Tienen un Club de Fidelidad: cuando vayas a tu primer corte, avisales que vas recomendado por ${cliente.nombre} y ¡ambos sumamos +1 sello gratis para llegar al 9.º corte gratis! Reservá tu turno acá: https://puebloesther.wonoma.com`;
+        const inviteText = `¡Hola! Te invito a Pueblo Esther's Barber Shop (Ruta 21 y 12 de Octubre). Tienen un Club de Fidelidad donde arrancás con 2 sellos de regalo: cuando vayas a tu primer corte, avisales que vas recomendado por ${cliente.nombre} y ¡ambos sumamos +1 sello extra para llegar más rápido al Corte GRATIS! Reservá tu turno acá: https://puebloesther.wonoma.com`;
         btnInviteFriend.href = "https://wa.me/?text=" + encodeURIComponent(inviteText);
 
         setView("card");
@@ -709,9 +811,10 @@
             {
               nombre: nombre.trim(),
               telefono: telefono,
-              sellos: 0,
+              sellos: INITIAL_SELLOS,
               cortes_totales: 0,
               premios_canjeados: 0,
+              vence_en: getExpiryDateIso(),
             },
           ])
           .select("*")

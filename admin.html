@@ -315,7 +315,7 @@
                       —
                     </h2>
                     <span id="detail-free-badge" class="hidden rounded-full bg-[#D4AF37] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0D0D0D]">
-                      ¡9.º CORTE GRATIS!
+                      ¡CORTE GRATIS!
                     </span>
                   </div>
                   <div class="mt-1 flex items-center gap-3 flex-wrap text-xs text-[#A3A3A3]">
@@ -349,15 +349,33 @@
                 </div>
               </div>
 
-              <!-- Progreso visual de 8 sellos -->
+              <!-- Progreso visual de 10 sellos (2 regalo + 8 visitas) -->
               <div class="mt-4">
                 <div class="flex items-center justify-between text-xs mb-2">
-                  <span class="font-semibold uppercase tracking-[0.14em] text-[#D4AF37]">Sellos actuales</span>
-                  <span id="detail-stamps-text" class="font-display text-base font-bold text-[#F5F5F5]">0 / 8</span>
+                  <span class="font-semibold uppercase tracking-[0.14em] text-[#D4AF37]">Sellos actuales (2 regalo + 8 visitas)</span>
+                  <span id="detail-stamps-text" class="font-display text-base font-bold text-[#F5F5F5]">2 / 10</span>
                 </div>
-                <div id="detail-stamps-bar" class="grid grid-cols-8 gap-1.5">
+                <div id="detail-stamps-bar" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
                   <!-- Renderizado por JS -->
                 </div>
+              </div>
+
+              <!-- Vencimiento a 12 meses + Renovación si está vencida -->
+              <div
+                id="detail-expiry-wrap"
+                class="mt-3.5 rounded-xl border border-[#262626] bg-[#0D0D0D] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              >
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="text-[#A3A3A3]">Vencimiento:</span>
+                  <span id="detail-expiry-text" class="font-semibold text-[#F5F5F5]">—</span>
+                </div>
+                <button
+                  id="btn-renew-cycle"
+                  type="button"
+                  class="hidden shrink-0 rounded-lg border border-red-400/60 bg-red-500/15 hover:bg-red-500/25 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-red-200 transition-colors"
+                >
+                  Renovar ciclo 12 meses
+                </button>
               </div>
 
               <!-- Resumen numérico -->
@@ -378,26 +396,30 @@
 
               <!-- 3 ACCIONES PRINCIPALES DEL BARBERO -->
               <div class="mt-5 space-y-2.5">
-                <!-- Acción 2 (promovida arriba cuando tiene 8 sellos): Canjear 9.º Gratis -->
+                <!-- Acción 2 (promovida arriba cuando tiene 10 sellos): Canjear Corte Gratis -->
                 <button
                   id="btn-action-redeem"
                   type="button"
                   disabled
-                  class="hidden w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#D4AF37] hover:brightness-105 active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base uppercase tracking-[0.08em] px-5 py-4 transition-all shadow-xl shadow-[#D4AF37]/30 disabled:opacity-40"
+                  class="hidden w-full flex-col items-center justify-center rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#D4AF37] hover:brightness-105 active:scale-[0.99] text-[#0D0D0D] px-5 py-3.5 transition-all shadow-xl shadow-[#D4AF37]/30 disabled:opacity-40"
                 >
-                  <span>★ Canjear 9.º Gratis</span>
+                  <span class="font-bold text-sm sm:text-base uppercase tracking-[0.08em]">★ Canjear Corte Gratis</span>
+                  <span class="text-[11px] font-semibold text-[#0D0D0D]/80 mt-0.5">1 Corte GRATIS · Si suma barba, abona solo la diferencia</span>
                 </button>
 
                 <!-- Acción 1: +1 Corte -->
                 <button
                   id="btn-action-cut"
                   type="button"
-                  class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base uppercase tracking-[0.08em] px-5 py-4 transition-all shadow-lg shadow-[#D4AF37]/15 disabled:opacity-45 disabled:cursor-not-allowed"
+                  class="w-full inline-flex flex-col items-center justify-center rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.99] text-[#0D0D0D] px-5 py-3.5 transition-all shadow-lg shadow-[#D4AF37]/15 disabled:opacity-45 disabled:cursor-not-allowed"
                 >
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                  </svg>
-                  <span id="btn-action-cut-label">+1 Corte</span>
+                  <span class="inline-flex items-center gap-2 font-bold text-sm sm:text-base uppercase tracking-[0.08em]">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span id="btn-action-cut-label">+1 Corte</span>
+                  </span>
+                  <span class="text-[11px] font-semibold text-[#0D0D0D]/75 mt-0.5">Suman sello: Corte y Corte y Barba</span>
                 </button>
 
                 <!-- Acción 3: Visita sin sello -->
@@ -409,6 +431,10 @@
                   <span class="text-sm font-semibold">Visita sin sello</span>
                   <span class="text-[11px] text-[#A3A3A3]">Solo barba, Plan Prepago o producto (actualiza última visita)</span>
                 </button>
+
+                <p class="text-center text-[11px] text-[#737373] pt-0.5">
+                  Regla: Suman sello <strong class="text-[#A3A3A3]">Corte</strong> y <strong class="text-[#A3A3A3]">Corte y Barba</strong>. Premio: <strong class="text-[#D4AF37]">1 Corte GRATIS</strong> (si suma barba, abona solo la diferencia).
+                </p>
               </div>
 
               <!-- Historial reciente del cliente -->
@@ -440,7 +466,7 @@
            PESTAÑA 2: ALERTAS (A 1 CORTE DEL PREMIO + INACTIVOS +25 DÍAS)
            ===================================================================== -->
       <section id="panel-alerts" class="hidden space-y-6">
-        <!-- Lista 1: A 1 corte del premio (sellos = 7) -->
+        <!-- Lista 1: A 1 corte del premio (sellos = 9) -->
         <div class="rounded-2xl border border-[#D4AF37]/45 bg-[#161616] overflow-hidden">
           <div class="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-3 bg-[#1B170D]/60">
             <div>
@@ -448,7 +474,7 @@
                 Oportunidad de fidelización
               </span>
               <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
-                A 1 corte del premio (7/8 sellos)
+                A 1 corte del premio (9/10 sellos)
               </h2>
             </div>
             <span id="count-alert-almost" class="shrink-0 rounded-full bg-[#D4AF37] px-3 py-1 font-display text-sm font-bold text-[#0D0D0D]">
@@ -610,10 +636,10 @@
         ★
       </div>
       <h2 class="font-display text-2xl font-bold uppercase text-[#F5F5F5]">
-        ¿Confirmar 9.º Corte Gratis?
+        ¿Confirmar Corte Gratis?
       </h2>
       <p id="confirm-redeem-text" class="mt-2 text-sm text-[#A3A3A3]">
-        Se reiniciarán los sellos a 0 y se sumará +1 a premios canjeados.
+        El premio cubre 1 Corte GRATIS (si suma barba, abona solo la diferencia). Se reiniciarán los sellos a 2 de bienvenida y se renovará el vencimiento a +12 meses.
       </p>
       <div class="mt-6 grid grid-cols-2 gap-3">
         <button id="btn-cancel-redeem" type="button" class="rounded-xl border border-[#262626] bg-[#0D0D0D] py-3 text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] hover:text-[#F5F5F5]">
@@ -637,7 +663,8 @@
       const SUPABASE_KEY = "sb_publishable_kT-EemqXNJ1LiUKdyU0YHw_iwqHgIAN";
       const ADMIN_PIN = "2021";
       const SESSION_KEY = "pe_admin_unlocked";
-      const MAX_SELLOS = 8;
+      const INITIAL_SELLOS = 2;
+      const MAX_SELLOS = 10;
       const INACTIVE_DAYS = 25;
 
       const db =
@@ -705,6 +732,9 @@
       const detailWaLink = document.getElementById("detail-wa-link");
       const detailStampsText = document.getElementById("detail-stamps-text");
       const detailStampsBar = document.getElementById("detail-stamps-bar");
+      const detailExpiryWrap = document.getElementById("detail-expiry-wrap");
+      const detailExpiryText = document.getElementById("detail-expiry-text");
+      const btnRenewCycle = document.getElementById("btn-renew-cycle");
       const detailSellosNum = document.getElementById("detail-sellos-num");
       const detailCortesNum = document.getElementById("detail-cortes-num");
       const detailPremiosNum = document.getElementById("detail-premios-num");
@@ -794,6 +824,28 @@
         if (days === 1) return "Última visita: Ayer";
         if (days < 30) return `Última visita: Hace ${days} días`;
         return "Última visita: " + new Date(isoDate).toLocaleDateString("es-AR");
+      }
+
+      function getExpiryDateIso() {
+        const d = new Date();
+        d.setFullYear(d.getFullYear() + 1);
+        return d.toISOString();
+      }
+
+      function formatDateDMY(isoDate) {
+        if (!isoDate) return "";
+        const d = new Date(isoDate);
+        if (Number.isNaN(d.getTime())) return "";
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+
+      function isExpired(isoDate) {
+        if (!isoDate) return false;
+        const t = new Date(isoDate).getTime();
+        return !Number.isNaN(t) && t < Date.now();
       }
 
       function formatDateTimeShort(isoDate) {
@@ -1041,7 +1093,8 @@
           .map(function (c) {
             const sellos = Number(c.sellos) || 0;
             const isSelected = c.id === selectedClientId;
-            const ready = sellos >= MAX_SELLOS;
+            const expired = isExpired(c.vence_en);
+            const ready = !expired && sellos >= MAX_SELLOS;
 
             return `
               <li>
@@ -1056,15 +1109,17 @@
                     <p class="font-semibold text-sm text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</p>
                     <p class="text-xs text-[#A3A3A3] font-mono mt-0.5">${escapeHtml(c.telefono)}</p>
                   </div>
-                  <div class="shrink-0 text-right">
+                  <div class="shrink-0 text-right flex flex-col items-end gap-1">
                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-display text-xs font-bold tracking-wider ${
-                      ready
+                      expired
+                        ? "border border-red-500/50 bg-red-500/15 text-red-300"
+                        : ready
                         ? "bg-[#D4AF37] text-[#0D0D0D]"
-                        : sellos === 7
+                        : sellos === MAX_SELLOS - 1
                         ? "border border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#E5C158]"
                         : "border border-[#2E2E2E] bg-[#0D0D0D] text-[#A3A3A3]"
                     }">
-                      ${ready ? "★ 8/8 GRATIS" : `${sellos} / 8`}
+                      ${expired ? "Vencida" : ready ? "★ 10/10 GRATIS" : `${sellos} / ${MAX_SELLOS}`}
                     </span>
                   </div>
                 </button>
@@ -1124,7 +1179,8 @@
 
       function renderClientDetail(c) {
         const sellos = Math.max(0, Math.min(MAX_SELLOS, Number(c.sellos) || 0));
-        const hasFree = sellos >= MAX_SELLOS;
+        const expired = isExpired(c.vence_en);
+        const hasFree = !expired && sellos >= MAX_SELLOS;
 
         clientDetailEmpty.classList.add("hidden");
         clientDetailCard.classList.remove("hidden");
@@ -1140,21 +1196,46 @@
         detailCortesNum.textContent = String(Number(c.cortes_totales) || 0);
         detailPremiosNum.textContent = String(Number(c.premios_canjeados) || 0);
 
-        // Barra visual de 8 sellos
+        // Barra visual de 10 sellos (1-2 Regalo, 3-9 Visitas, 10 Corte Gratis)
         let barHtml = "";
         for (let i = 1; i <= MAX_SELLOS; i++) {
           const filled = i <= sellos;
+          const isGift = i <= INITIAL_SELLOS;
+          const isPrize = i === MAX_SELLOS;
+          const label = isGift ? "R" : isPrize ? "★" : String(i);
+          const title = isGift ? `Casillero ${i} (Regalo)` : isPrize ? "Casillero 10 (Corte Gratis)" : `Casillero ${i}`;
+
           barHtml += `
-            <div class="h-8 rounded-lg flex items-center justify-center font-display text-xs font-bold ${
+            <div title="${title}" class="h-8 rounded-lg flex items-center justify-center font-display text-xs font-bold ${
               filled
                 ? "bg-[#D4AF37] text-[#0D0D0D]"
+                : isPrize
+                ? "border border-dashed border-[#D4AF37]/70 bg-[#D4AF37]/10 text-[#D4AF37]"
                 : "border border-[#262626] bg-[#0D0D0D] text-[#4D4D4D]"
             }">
-              ${i}
+              ${label}
             </div>
           `;
         }
         detailStampsBar.innerHTML = barHtml;
+
+        // Mostrar fecha de vencimiento (vence_en) y botón de renovación si está vencida
+        const expiryFormatted = formatDateDMY(c.vence_en);
+        if (expired && expiryFormatted) {
+          detailExpiryWrap.className =
+            "mt-3.5 rounded-xl border border-red-500/50 bg-red-500/10 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
+          detailExpiryText.className = "font-bold text-red-400";
+          detailExpiryText.textContent = `Vencida el ${expiryFormatted}`;
+          btnRenewCycle.classList.remove("hidden");
+        } else {
+          detailExpiryWrap.className =
+            "mt-3.5 rounded-xl border border-[#262626] bg-[#0D0D0D] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5";
+          detailExpiryText.className = "font-semibold text-[#F5F5F5]";
+          detailExpiryText.textContent = expiryFormatted
+            ? `${expiryFormatted}`
+            : "Sin fecha (se asigna en la próxima visita)";
+          btnRenewCycle.classList.add("hidden");
+        }
 
         // Estado de los 3 botones de acción
         if (hasFree) {
@@ -1162,16 +1243,15 @@
           btnActionRedeem.classList.add("inline-flex");
           btnActionRedeem.disabled = false;
 
-          // En 8 sellos, +1 Corte queda atenuado/avisa que primero canjee el premio
           btnActionCut.disabled = true;
-          btnActionCutLabel.textContent = "Sellos completos (8/8) — Canjeá el 9.º gratis";
+          btnActionCutLabel.textContent = "Sellos completos (10/10) — Canjeá el Corte Gratis";
         } else {
           btnActionRedeem.classList.add("hidden");
           btnActionRedeem.classList.remove("inline-flex");
           btnActionRedeem.disabled = true;
 
           btnActionCut.disabled = false;
-          btnActionCutLabel.textContent = "+1 Corte";
+          btnActionCutLabel.textContent = expired ? "+1 Corte (renueva ciclo 12m)" : "+1 Corte";
         }
       }
 
@@ -1192,11 +1272,11 @@
           }
 
           const labels = {
-            corte: "Corte pago",
-            canje_9no_gratis: "Canje 9.º Gratis",
+            corte: "Corte / Corte y Barba",
+            canje_9no_gratis: "Canje Corte Gratis",
             referido_bono: "Bono referido",
             visita_sin_sello: "Visita sin sello",
-            ajuste: "Ajuste manual",
+            ajuste: "Ajuste / Renovación",
           };
 
           detailHistory.innerHTML = data
@@ -1246,36 +1326,91 @@
 
       function setActionsBusy(busy) {
         actionBusy = busy;
-        btnActionCut.disabled = busy || ((getSelectedClient()?.sellos || 0) >= MAX_SELLOS);
-        btnActionRedeem.disabled = busy || ((getSelectedClient()?.sellos || 0) < MAX_SELLOS);
+        const c = getSelectedClient();
+        const expired = c ? isExpired(c.vence_en) : false;
+        const sellos = c ? Number(c.sellos) || 0 : 0;
+        btnActionCut.disabled = busy || (!expired && sellos >= MAX_SELLOS);
+        btnActionRedeem.disabled = busy || expired || sellos < MAX_SELLOS;
         btnActionVisit.disabled = busy;
+        btnRenewCycle.disabled = busy;
       }
 
-      // 1) +1 Corte
-      btnActionCut.addEventListener("click", async function () {
+      // Renovación manual de ciclo vencido (sellos = 2, vence_en = +12 meses)
+      btnRenewCycle.addEventListener("click", async function () {
         if (actionBusy) return;
         const cliente = getSelectedClient();
         if (!cliente) return;
 
         const oldSellos = Number(cliente.sellos) || 0;
-        if (oldSellos >= MAX_SELLOS) {
-          showToast("Ya tiene 8 sellos. Canjeá el 9.º corte gratis.", "error");
-          return;
-        }
-
-        const newSellos = Math.min(MAX_SELLOS, oldSellos + 1);
-        const newCortesTotales = (Number(cliente.cortes_totales) || 0) + 1;
-        const nowIso = new Date().toISOString();
+        const newExpiry = getExpiryDateIso();
 
         setActionsBusy(true);
         try {
           const { error: updErr } = await ensureDb()
             .from("clientes")
             .update({
-              sellos: newSellos,
-              cortes_totales: newCortesTotales,
-              ultima_visita: nowIso,
+              sellos: INITIAL_SELLOS,
+              vence_en: newExpiry,
             })
+            .eq("id", cliente.id);
+
+          if (updErr) throw updErr;
+
+          const { error: movErr } = await ensureDb().from("movimientos").insert([
+            {
+              cliente_id: cliente.id,
+              tipo: "ajuste",
+              sellos_delta: INITIAL_SELLOS - oldSellos,
+              nota: `Ciclo renovado por 12 meses (${INITIAL_SELLOS} sellos de regalo · vence ${formatDateDMY(newExpiry)})`,
+            },
+          ]);
+          if (movErr) throw movErr;
+
+          showToast(`Ciclo renovado para ${cliente.nombre}: 2/10 sellos de regalo hasta ${formatDateDMY(newExpiry)}.`);
+          await loadClients();
+          await loadClientHistory(cliente.id);
+        } catch (error) {
+          console.error(error);
+          showToast("No se pudo renovar el ciclo.", "error", error);
+        } finally {
+          setActionsBusy(false);
+        }
+      });
+
+      // 1) +1 Corte (Corte o Corte y Barba)
+      btnActionCut.addEventListener("click", async function () {
+        if (actionBusy) return;
+        const cliente = getSelectedClient();
+        if (!cliente) return;
+
+        const oldSellos = Number(cliente.sellos) || 0;
+        const expired = isExpired(cliente.vence_en);
+
+        if (!expired && oldSellos >= MAX_SELLOS) {
+          showToast("Ya completó los 10 sellos. Canjeá el Corte Gratis.", "error");
+          return;
+        }
+
+        // Si el ciclo estaba vencido, se renueva automáticamente con 2 sellos de regalo + esta visita (3/10)
+        const baseSellos = expired ? INITIAL_SELLOS : oldSellos;
+        const newSellos = Math.min(MAX_SELLOS, baseSellos + 1);
+        const newCortesTotales = (Number(cliente.cortes_totales) || 0) + 1;
+        const nowIso = new Date().toISOString();
+        const needsNewExpiry = expired || !cliente.vence_en;
+        const nextExpiry = needsNewExpiry ? getExpiryDateIso() : cliente.vence_en;
+
+        setActionsBusy(true);
+        try {
+          const updatePayload = {
+            sellos: newSellos,
+            cortes_totales: newCortesTotales,
+            ultima_visita: nowIso,
+            vence_en: nextExpiry,
+          };
+
+          const { error: updErr } = await ensureDb()
+            .from("clientes")
+            .update(updatePayload)
             .eq("id", cliente.id);
 
           if (updErr) throw updErr;
@@ -1285,7 +1420,9 @@
               cliente_id: cliente.id,
               tipo: "corte",
               sellos_delta: newSellos - oldSellos,
-              nota: `Corte registrado (${newSellos}/${MAX_SELLOS})`,
+              nota: expired
+                ? `Ciclo vencido renovado (+1 Corte · ${newSellos}/${MAX_SELLOS})`
+                : `Corte / Corte y Barba (${newSellos}/${MAX_SELLOS})`,
             },
           ]);
           if (movErr) throw movErr;
@@ -1293,7 +1430,9 @@
           if (navigator.vibrate) navigator.vibrate(60);
           showToast(
             newSellos === MAX_SELLOS
-              ? `¡${cliente.nombre} llegó a 8/8! Próximo corte GRATIS.`
+              ? `¡${cliente.nombre} llegó a 10/10! Próximo Corte GRATIS.`
+              : expired
+              ? `Ciclo renovado + 1 Corte para ${cliente.nombre} (${newSellos}/${MAX_SELLOS}).`
               : `+1 Corte sumado a ${cliente.nombre} (${newSellos}/${MAX_SELLOS}).`
           );
 
@@ -1307,11 +1446,11 @@
         }
       });
 
-      // 2) Canjear 9.º Gratis (con modal de confirmación)
+      // 2) Canjear Corte Gratis (reinicia sellos a 2 de bienvenida y vence_en a +12 meses)
       btnActionRedeem.addEventListener("click", function () {
         const cliente = getSelectedClient();
-        if (!cliente || (Number(cliente.sellos) || 0) < MAX_SELLOS) return;
-        confirmRedeemText.textContent = `Vas a canjear el 9.º corte gratis de ${cliente.nombre}. Sus sellos volverán a 0 y se sumará +1 premio canjeado.`;
+        if (!cliente || isExpired(cliente.vence_en) || (Number(cliente.sellos) || 0) < MAX_SELLOS) return;
+        confirmRedeemText.textContent = `Vas a canjear 1 Corte GRATIS para ${cliente.nombre} (si suma barba hoy, abona solo la diferencia). Su tarjeta se renovará con 2 sellos de regalo y vigencia por 12 meses.`;
         modalConfirmRedeem.classList.remove("hidden");
       });
 
@@ -1327,16 +1466,19 @@
         modalConfirmRedeem.classList.add("hidden");
         setActionsBusy(true);
 
+        const oldSellos = Number(cliente.sellos) || MAX_SELLOS;
         const nowIso = new Date().toISOString();
+        const newExpiry = getExpiryDateIso();
         const newPremios = (Number(cliente.premios_canjeados) || 0) + 1;
 
         try {
           const { error: updErr } = await ensureDb()
             .from("clientes")
             .update({
-              sellos: 0,
+              sellos: INITIAL_SELLOS,
               premios_canjeados: newPremios,
               ultima_visita: nowIso,
+              vence_en: newExpiry,
             })
             .eq("id", cliente.id);
 
@@ -1346,14 +1488,14 @@
             {
               cliente_id: cliente.id,
               tipo: "canje_9no_gratis",
-              sellos_delta: -MAX_SELLOS,
-              nota: "Canje de 9.º corte gratis",
+              sellos_delta: INITIAL_SELLOS - oldSellos,
+              nota: `Canje de 1 Corte Gratis · Ciclo renovado con ${INITIAL_SELLOS} sellos de regalo hasta ${formatDateDMY(newExpiry)}`,
             },
           ]);
           if (movErr) throw movErr;
 
           if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
-          showToast(`¡9.º corte gratis canjeado para ${cliente.nombre}! Tarjeta reiniciada a 0/8.`);
+          showToast(`¡Corte Gratis canjeado para ${cliente.nombre}! Tarjeta renovada con 2/10 sellos por 12 meses.`);
 
           await loadClients();
           await loadClientHistory(cliente.id);
@@ -1407,9 +1549,9 @@
          ALERTAS AUTOMÁTICAS + WHATSAPP PERSONALIZADO
          ---------------------------------------------------------------------- */
       function renderAlerts() {
-        // 1) A 1 corte del premio (sellos === 7)
+        // 1) A 1 corte del premio (sellos === 9 y tarjeta vigente)
         const almostList = allClients.filter(function (c) {
-          return Number(c.sellos) === 7;
+          return Number(c.sellos) === 9 && !isExpired(c.vence_en);
         });
 
         // 2) Inactivos (+25 días desde ultima_visita)
@@ -1427,12 +1569,12 @@
         badgeTotalAlerts.textContent = String(almostList.length + inactiveList.length);
 
         if (almostList.length === 0) {
-          listAlertAlmost.innerHTML = `<li class="p-6 text-center text-sm text-[#737373]">No hay clientes con 7 sellos en este momento.</li>`;
+          listAlertAlmost.innerHTML = `<li class="p-6 text-center text-sm text-[#737373]">No hay clientes con 9 sellos en este momento.</li>`;
         } else {
           listAlertAlmost.innerHTML = almostList
             .map(function (c) {
               const firstName = getFirstName(c.nombre);
-              const msg = `¡Hola ${firstName}! Te escribimos de Pueblo Esther's Barber Shop. Ya tenés 7 sellos en tu tarjeta del Club: ¡estás a solo 1 corte de desbloquear tu 9.º corte GRATIS! Reservá tu próximo turno acá: https://puebloesther.wonoma.com`;
+              const msg = `¡Hola ${firstName}! Te escribimos de Pueblo Esther's Barber Shop. Ya tenés 9 de 10 sellos en tu tarjeta del Club: ¡estás a solo 1 visita (Corte o Corte y Barba) de desbloquear tu Corte GRATIS! Reservá tu próximo turno acá: https://puebloesther.wonoma.com`;
               const waHref = `https://wa.me/${formatWaNumber(c.telefono)}?text=${encodeURIComponent(msg)}`;
 
               return `
@@ -1440,7 +1582,7 @@
                   <div class="min-w-0">
                     <div class="flex items-center gap-2">
                       <span class="font-semibold text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</span>
-                      <span class="rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 px-2 py-0.5 font-display text-[11px] font-bold text-[#D4AF37]">7/8</span>
+                      <span class="rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 px-2 py-0.5 font-display text-[11px] font-bold text-[#D4AF37]">9/10</span>
                     </div>
                     <p class="text-xs text-[#A3A3A3] mt-0.5">${escapeHtml(c.telefono)} · ${formatRelativeDate(c.ultima_visita)}</p>
                   </div>
@@ -1467,11 +1609,9 @@
               const days = daysSince(c.ultima_visita);
               const sellos = Number(c.sellos) || 0;
               const sellosTxt =
-                sellos === 8
-                  ? "¡tu 9.º corte GRATIS listo para canjear"
-                  : sellos === 1
-                  ? "1 sello acumulado"
-                  : `${sellos} sellos acumulados`;
+                sellos >= MAX_SELLOS
+                  ? "tu Corte GRATIS listo para canjear"
+                  : `${sellos} de 10 sellos acumulados`;
               const msg = `¡Hola ${firstName}! Hace unos días que no te vemos por Pueblo Esther's Barber Shop y te recordamos que tenés ${sellosTxt} en tu tarjeta del Club. Cuando quieras pasar a renovar el corte sin esperas, reservá acá: https://puebloesther.wonoma.com`;
               const waHref = `https://wa.me/${formatWaNumber(c.telefono)}?text=${encodeURIComponent(msg)}`;
 
@@ -1484,7 +1624,7 @@
                         Hace ${days} días
                       </span>
                     </div>
-                    <p class="text-xs text-[#A3A3A3] mt-0.5">${escapeHtml(c.telefono)} · ${sellos}/8 sellos</p>
+                    <p class="text-xs text-[#A3A3A3] mt-0.5">${escapeHtml(c.telefono)} · ${sellos}/10 sellos</p>
                   </div>
                   <a
                     href="${waHref}"
@@ -1627,7 +1767,7 @@
       function selectReferrer(cliente) {
         selectedReferrer = cliente;
         refSelectedName.textContent = cliente.nombre;
-        refSelectedMeta.textContent = `${cliente.telefono} · ${cliente.sellos}/8 sellos actuales`;
+        refSelectedMeta.textContent = `${cliente.telefono} · ${cliente.sellos}/${MAX_SELLOS} sellos actuales`;
         refResults.classList.add("hidden");
         refSearchBox.classList.add("hidden");
         refSelectedChip.classList.remove("hidden");
@@ -1719,9 +1859,10 @@
 
         try {
           const hasRef = Boolean(selectedReferrer);
-          const initialSellos = hasRef ? 1 : 0;
+          const initialSellos = hasRef ? INITIAL_SELLOS + 1 : INITIAL_SELLOS;
+          const expiryIso = getExpiryDateIso();
 
-          // 1. Crear nuevo cliente
+          // 1. Crear nuevo cliente (arranca con 2 sellos de regalo + 1 si fue referido, vence en 12 meses)
           const { data: created, error: createErr } = await ensureDb()
             .from("clientes")
             .insert([
@@ -1732,6 +1873,7 @@
                 cortes_totales: 0,
                 premios_canjeados: 0,
                 referido_por: hasRef ? selectedReferrer.id : null,
+                vence_en: expiryIso,
               },
             ])
             .select("*")
@@ -1767,7 +1909,7 @@
                 nota:
                   refDelta > 0
                     ? `Bono por recomendar a ${created.nombre}`
-                    : `Recomendó a ${created.nombre} (ya estaba en 8/8 sellos)`,
+                    : `Recomendó a ${created.nombre} (ya estaba en ${MAX_SELLOS}/${MAX_SELLOS} sellos)`,
               },
             ];
 
@@ -1784,8 +1926,8 @@
 
           showToast(
             hasRef
-              ? `¡${nombre} registrado! +1 sello bonificado a ambos.`
-              : `¡${nombre} registrado en el Club!`
+              ? `¡${nombre} registrado con 3/10 sellos (2 regalo + 1 referido)! +1 sello al referente.`
+              : `¡${nombre} registrado con 2/10 sellos de regalo!`
           );
         } catch (error) {
           console.error(error);
