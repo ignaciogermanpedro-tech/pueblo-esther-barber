@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Panel Barberos | Club de Pueblo Esther's</title>
+
+  <!-- Google Fonts (idénticas a la landing principal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            carbon: "#0D0D0D",
+            surface: "#161616",
+            borderSubtle: "#262626",
+            gold: "#D4AF37",
+            goldHover: "#E5C158",
+            ink: "#F5F5F5",
+            muted: "#A3A3A3",
+          },
+          fontFamily: {
+            display: ["Oswald", "Impact", "sans-serif"],
+            sans: ["Inter", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Estilos base compartidos -->
+  <link rel="stylesheet" href="./styles.css" />
+
+  <style>
+    @keyframes shakePin {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .pin-shake {
+      animation: shakePin 320ms ease-in-out;
+    }
+
+    /* Ajuste visual limpio del lector html5-qrcode */
+    #qr-reader {
+      border: 0 !important;
+    }
+    #qr-reader video {
+      border-radius: 0.75rem;
+      object-fit: cover;
+    }
+  </style>
+
+  <!-- Supabase JS v2 & html5-qrcode vía CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+
+<body class="min-h-screen bg-[#0D0D0D] text-[#F5F5F5] font-sans antialiased bg-industrial-grid selection:bg-[#D4AF37] selection:text-[#0D0D0D]">
+  <!-- =========================================================================
+       TOAST DE NOTIFICACIONES
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[92%] max-w-md opacity-0 -translate-y-2 transition-all duration-200"
+  >
+    <div id="toast-inner" class="rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-center gap-2.5">
+      <span id="toast-dot" class="h-2 w-2 rounded-full bg-[#D4AF37] shrink-0"></span>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       PANTALLA DE BLOQUEO CON PIN (4 DÍGITOS)
+       ========================================================================= -->
+  <section id="view-lock" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-xs">
+      <div class="text-center mb-7">
+        <div class="flex justify-center mb-4">
+          <img
+            src="./images/logo.png"
+            alt="Pueblo Esther's Barber Shop"
+            data-fallback="lock-logo-fallback"
+            class="h-12 w-auto object-contain"
+          />
+          <div id="lock-logo-fallback" class="hidden items-center gap-2.5">
+            <span class="h-11 w-11 rounded-xl border border-[#D4AF37]/60 bg-[#161616] flex items-center justify-center font-display text-lg font-bold text-[#D4AF37]">
+              PE
+            </span>
+          </div>
+        </div>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+          Panel Privado · Equipo
+        </span>
+        <h1 class="font-display text-3xl font-bold uppercase tracking-wide text-[#F5F5F5] mt-1">
+          Ingresá el PIN
+        </h1>
+      </div>
+
+      <!-- Indicadores de los 4 dígitos -->
+      <div id="pin-dots" class="flex items-center justify-center gap-4 mb-6">
+        <span class="pin-dot h-4 w-4 rounded-full border-2 border-[#3A3A3A] bg-transparent transition-all"></span>
+        <span class="pin-dot h-4 w-4 rounded-full border-2 border-[#3A3A3A] bg-transparent transition-all"></span>
+        <span class="pin-dot h-4 w-4 rounded-full border-2 border-[#3A3A3A] bg-transparent transition-all"></span>
+        <span class="pin-dot h-4 w-4 rounded-full border-2 border-[#3A3A3A] bg-transparent transition-all"></span>
+      </div>
+
+      <p id="pin-error" class="h-5 text-center text-xs font-medium text-red-400 mb-3"></p>
+
+      <!-- Teclado numérico POS -->
+      <div class="grid grid-cols-3 gap-3">
+        <button type="button" data-pin-key="1" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">1</button>
+        <button type="button" data-pin-key="2" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">2</button>
+        <button type="button" data-pin-key="3" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">3</button>
+        <button type="button" data-pin-key="4" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">4</button>
+        <button type="button" data-pin-key="5" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">5</button>
+        <button type="button" data-pin-key="6" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">6</button>
+        <button type="button" data-pin-key="7" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">7</button>
+        <button type="button" data-pin-key="8" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">8</button>
+        <button type="button" data-pin-key="9" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">9</button>
+        <button type="button" id="pin-clear" class="h-16 rounded-2xl border border-[#262626] bg-[#121212] hover:border-[#D4AF37]/40 text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] transition-colors">Limpiar</button>
+        <button type="button" data-pin-key="0" class="pin-key h-16 rounded-2xl border border-[#262626] bg-[#161616] hover:border-[#D4AF37]/60 active:bg-[#D4AF37] active:text-[#0D0D0D] font-display text-2xl font-bold transition-colors">0</button>
+        <button type="button" id="pin-back" aria-label="Borrar último dígito" class="h-16 rounded-2xl border border-[#262626] bg-[#121212] hover:border-[#D4AF37]/40 flex items-center justify-center text-[#A3A3A3] transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       PANEL PRINCIPAL DE BARBEROS (DESBLOQUEADO)
+       ========================================================================= -->
+  <div id="view-admin" class="hidden min-h-screen flex flex-col">
+    <!-- Header fijo -->
+    <header class="sticky top-0 z-40 border-b border-[#262626] bg-[#0D0D0D]/95 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./images/logo.png"
+            alt="Pueblo Esther's Barber Shop"
+            data-fallback="admin-logo-fallback"
+            class="h-9 w-auto object-contain shrink-0"
+          />
+          <div id="admin-logo-fallback" class="hidden items-center gap-2 shrink-0">
+            <span class="h-8 w-8 rounded-lg border border-[#D4AF37]/60 bg-[#161616] flex items-center justify-center font-display text-xs font-bold text-[#D4AF37]">
+              PE
+            </span>
+          </div>
+          <div class="leading-none truncate">
+            <span class="block font-display text-sm sm:text-base font-bold uppercase tracking-[0.12em] text-[#F5F5F5]">
+              Panel Club
+            </span>
+            <span class="block text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] mt-0.5">
+              Mostrador
+            </span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-sync"
+            type="button"
+            title="Sincronizar con Supabase"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#161616] text-[#A3A3A3] hover:text-[#D4AF37] hover:border-[#D4AF37]/50 transition-colors"
+            aria-label="Actualizar datos"
+          >
+            <svg id="sync-icon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-lock"
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-[#262626] bg-[#161616] px-3 py-1.5 text-xs font-medium text-[#A3A3A3] hover:text-[#F5F5F5] hover:border-[#D4AF37]/50 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            <span>Bloquear</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de pestañas: Clientes / Alertas -->
+      <div class="max-w-5xl mx-auto px-4 pb-3">
+        <div class="grid grid-cols-2 gap-1.5 rounded-xl border border-[#262626] bg-[#141414] p-1" role="tablist">
+          <button
+            id="tab-btn-clients"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] bg-[#D4AF37] text-[#0D0D0D] transition-all"
+          >
+            Clientes (<span id="count-total-clients">0</span>)
+          </button>
+          <button
+            id="tab-btn-alerts"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] text-[#A3A3A3] hover:text-[#F5F5F5] transition-all flex items-center justify-center gap-2"
+          >
+            <span>Alertas</span>
+            <span
+              id="badge-total-alerts"
+              class="inline-flex min-w-[22px] items-center justify-center rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 px-1.5 py-0.5 font-sans text-[11px] font-bold text-[#D4AF37]"
+            >
+              0
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-12">
+      <!-- =====================================================================
+           PESTAÑA 1: CLIENTES (BUSCADOR + QR + ALTA + FICHA)
+           ===================================================================== -->
+      <section id="panel-clients" class="space-y-5">
+        <!-- Barra de acciones rápidas -->
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            id="btn-open-qr"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.98] text-[#0D0D0D] font-bold text-xs sm:text-sm uppercase tracking-[0.08em] px-4 py-3.5 transition-all shadow-lg shadow-[#D4AF37]/15"
+          >
+            <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
+            </svg>
+            <span>Escanear QR</span>
+          </button>
+
+          <button
+            id="btn-open-new-client"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D4AF37]/50 bg-[#161616] hover:bg-[#1E1E1E] hover:border-[#D4AF37] active:scale-[0.98] text-[#F5F5F5] font-bold text-xs sm:text-sm uppercase tracking-[0.08em] px-4 py-3.5 transition-all"
+          >
+            <svg class="w-5 h-5 text-[#D4AF37] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+            </svg>
+            <span>Nuevo Cliente</span>
+          </button>
+        </div>
+
+        <!-- Buscador instantáneo -->
+        <div class="relative">
+          <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="Buscar cliente por nombre o teléfono..."
+            class="w-full rounded-xl border border-[#262626] bg-[#161616] pl-12 pr-10 py-3.5 text-sm sm:text-base text-[#F5F5F5] placeholder-[#737373] focus:border-[#D4AF37] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/25 transition-all"
+          />
+          <button
+            id="btn-clear-search"
+            type="button"
+            aria-label="Limpiar búsqueda"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 h-7 w-7 items-center justify-center rounded-md text-[#737373] hover:text-[#F5F5F5]"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Layout responsivo: Lista de resultados + Ficha del cliente -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Columna Ficha del Cliente (arriba en mobile cuando hay selección) -->
+          <div id="client-detail-wrapper" class="lg:col-span-7 lg:order-2">
+            <!-- Estado vacío -->
+            <div id="client-detail-empty" class="hidden lg:flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#262626] bg-[#141414]/60 p-10 text-center min-h-[340px]">
+              <div class="h-14 w-14 rounded-2xl border border-[#262626] bg-[#161616] flex items-center justify-center text-[#D4AF37]/70 mb-4">
+                <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                </svg>
+              </div>
+              <h2 class="font-display text-xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                Seleccioná un cliente
+              </h2>
+              <p class="mt-1.5 text-sm text-[#A3A3A3] max-w-xs">
+                Buscalo por nombre o teléfono, o tocá <strong class="text-[#D4AF37]">Escanear QR</strong> para sumar sellos al instante.
+              </p>
+            </div>
+
+            <!-- Ficha activa -->
+            <article id="client-detail-card" class="hidden rounded-2xl border border-[#D4AF37]/45 bg-[#161616] p-5 sm:p-6 shadow-2xl shadow-black/60">
+              <!-- Cabecera ficha -->
+              <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#262626]">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="detail-name" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F5F5] truncate">
+                      —
+                    </h2>
+                    <span id="detail-free-badge" class="hidden rounded-full bg-[#D4AF37] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0D0D0D]">
+                      ¡9.º CORTE GRATIS!
+                    </span>
+                  </div>
+                  <div class="mt-1 flex items-center gap-3 flex-wrap text-xs text-[#A3A3A3]">
+                    <span id="detail-phone" class="font-mono"></span>
+                    <span>·</span>
+                    <span id="detail-last-visit"></span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <a
+                    id="detail-wa-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Abrir chat de WhatsApp"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#25D366]/40 bg-[#0D0D0D] text-[#25D366] hover:bg-[#25D366]/15 transition-colors"
+                  >
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.87 11.87 0 005.73 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.9 9.9 0 01-5.04-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.91-9.89 2.65 0 5.13 1.03 7 2.9a9.82 9.82 0 012.89 7c0 5.46-4.44 9.89-9.88 9.89zm5.42-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+                    </svg>
+                  </a>
+                  <button
+                    id="btn-close-detail"
+                    type="button"
+                    aria-label="Cerrar ficha"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#262626] bg-[#0D0D0D] text-[#A3A3A3] hover:text-[#F5F5F5]"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progreso visual de 8 sellos -->
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-2">
+                  <span class="font-semibold uppercase tracking-[0.14em] text-[#D4AF37]">Sellos actuales</span>
+                  <span id="detail-stamps-text" class="font-display text-base font-bold text-[#F5F5F5]">0 / 8</span>
+                </div>
+                <div id="detail-stamps-bar" class="grid grid-cols-8 gap-1.5">
+                  <!-- Renderizado por JS -->
+                </div>
+              </div>
+
+              <!-- Resumen numérico -->
+              <div class="mt-4 grid grid-cols-3 gap-2.5 text-center">
+                <div class="rounded-xl border border-[#262626] bg-[#0D0D0D] py-2.5 px-2">
+                  <span id="detail-sellos-num" class="block font-display text-xl font-bold text-[#D4AF37]">0</span>
+                  <span class="block text-[11px] text-[#A3A3A3]">Sellos</span>
+                </div>
+                <div class="rounded-xl border border-[#262626] bg-[#0D0D0D] py-2.5 px-2">
+                  <span id="detail-cortes-num" class="block font-display text-xl font-bold text-[#F5F5F5]">0</span>
+                  <span class="block text-[11px] text-[#A3A3A3]">Cortes tot.</span>
+                </div>
+                <div class="rounded-xl border border-[#262626] bg-[#0D0D0D] py-2.5 px-2">
+                  <span id="detail-premios-num" class="block font-display text-xl font-bold text-[#F5F5F5]">0</span>
+                  <span class="block text-[11px] text-[#A3A3A3]">Premios</span>
+                </div>
+              </div>
+
+              <!-- 3 ACCIONES PRINCIPALES DEL BARBERO -->
+              <div class="mt-5 space-y-2.5">
+                <!-- Acción 2 (promovida arriba cuando tiene 8 sellos): Canjear 9.º Gratis -->
+                <button
+                  id="btn-action-redeem"
+                  type="button"
+                  disabled
+                  class="hidden w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#D4AF37] hover:brightness-105 active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base uppercase tracking-[0.08em] px-5 py-4 transition-all shadow-xl shadow-[#D4AF37]/30 disabled:opacity-40"
+                >
+                  <span>★ Canjear 9.º Gratis</span>
+                </button>
+
+                <!-- Acción 1: +1 Corte -->
+                <button
+                  id="btn-action-cut"
+                  type="button"
+                  class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base uppercase tracking-[0.08em] px-5 py-4 transition-all shadow-lg shadow-[#D4AF37]/15 disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                  <span id="btn-action-cut-label">+1 Corte</span>
+                </button>
+
+                <!-- Acción 3: Visita sin sello -->
+                <button
+                  id="btn-action-visit"
+                  type="button"
+                  class="w-full inline-flex flex-col items-center justify-center rounded-xl border border-[#2E2E2E] bg-[#0D0D0D] hover:border-[#D4AF37]/60 hover:bg-[#1A1A1A] active:scale-[0.99] text-[#F5F5F5] px-5 py-3 transition-all disabled:opacity-50"
+                >
+                  <span class="text-sm font-semibold">Visita sin sello</span>
+                  <span class="text-[11px] text-[#A3A3A3]">Solo barba, Plan Prepago o producto (actualiza última visita)</span>
+                </button>
+              </div>
+
+              <!-- Historial reciente del cliente -->
+              <div class="mt-5 pt-4 border-t border-[#262626]">
+                <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-[#A3A3A3] mb-2.5">
+                  Últimos movimientos
+                </h3>
+                <ul id="detail-history" class="space-y-2 text-xs">
+                  <li class="text-[#737373]">Cargando historial...</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <!-- Columna Lista de Clientes -->
+          <div class="lg:col-span-5 lg:order-1 rounded-2xl border border-[#262626] bg-[#161616] overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#262626] flex items-center justify-between text-xs text-[#A3A3A3]">
+              <span id="clients-list-heading">Todos los clientes</span>
+              <span id="clients-list-count" class="font-semibold text-[#D4AF37]">0</span>
+            </div>
+            <ul id="clients-list" class="divide-y divide-[#262626] max-h-[540px] overflow-y-auto">
+              <li class="p-6 text-center text-sm text-[#737373]">Cargando clientes...</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           PESTAÑA 2: ALERTAS (A 1 CORTE DEL PREMIO + INACTIVOS +25 DÍAS)
+           ===================================================================== -->
+      <section id="panel-alerts" class="hidden space-y-6">
+        <!-- Lista 1: A 1 corte del premio (sellos = 7) -->
+        <div class="rounded-2xl border border-[#D4AF37]/45 bg-[#161616] overflow-hidden">
+          <div class="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-3 bg-[#1B170D]/60">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                Oportunidad de fidelización
+              </span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                A 1 corte del premio (7/8 sellos)
+              </h2>
+            </div>
+            <span id="count-alert-almost" class="shrink-0 rounded-full bg-[#D4AF37] px-3 py-1 font-display text-sm font-bold text-[#0D0D0D]">
+              0
+            </span>
+          </div>
+          <ul id="list-alert-almost" class="divide-y divide-[#262626]">
+            <li class="p-6 text-center text-sm text-[#737373]">Sin clientes en este estado.</li>
+          </ul>
+        </div>
+
+        <!-- Lista 2: Inactivos (+25 días) -->
+        <div class="rounded-2xl border border-[#262626] bg-[#161616] overflow-hidden">
+          <div class="px-5 py-4 border-b border-[#262626] flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A3A3A3]">
+                Reactivación por WhatsApp
+              </span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                Inactivos (+25 días)
+              </h2>
+            </div>
+            <span id="count-alert-inactive" class="shrink-0 rounded-full border border-[#D4AF37]/40 bg-[#0D0D0D] px-3 py-1 font-display text-sm font-bold text-[#D4AF37]">
+              0
+            </span>
+          </div>
+          <ul id="list-alert-inactive" class="divide-y divide-[#262626]">
+            <li class="p-6 text-center text-sm text-[#737373]">Sin clientes inactivos.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: ESCANEAR QR CON CÁMARA (html5-qrcode)
+       ========================================================================= -->
+  <div id="modal-qr" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-[#262626] bg-[#161616] p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-[#262626]">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">Escáner QR</span>
+          <h2 class="font-display text-xl font-bold uppercase text-[#F5F5F5]">Apuntá al código del cliente</h2>
+        </div>
+        <button id="btn-close-qr" type="button" aria-label="Cerrar escáner" class="h-9 w-9 rounded-lg border border-[#262626] bg-[#0D0D0D] text-[#A3A3A3] hover:text-[#F5F5F5]">
+          ✕
+        </button>
+      </div>
+
+      <div id="qr-reader" class="w-full overflow-hidden rounded-xl bg-[#0D0D0D] min-h-[260px]"></div>
+      <p id="qr-status" class="mt-3 text-center text-xs text-[#A3A3A3]">Iniciando cámara...</p>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: NUEVO CLIENTE (+ REFERIDO OPCIONAL)
+       ========================================================================= -->
+  <div id="modal-new-client" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-[#D4AF37]/40 bg-[#161616] p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#262626]">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">Alta en mostrador</span>
+          <h2 class="font-display text-2xl font-bold uppercase text-[#F5F5F5]">Nuevo Cliente</h2>
+        </div>
+        <button id="btn-close-new-client" type="button" aria-label="Cerrar" class="h-9 w-9 rounded-lg border border-[#262626] bg-[#0D0D0D] text-[#A3A3A3] hover:text-[#F5F5F5]">
+          ✕
+        </button>
+      </div>
+
+      <form id="form-new-client" novalidate class="space-y-4">
+        <div>
+          <label for="new-name" class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#D4AF37] mb-1.5">
+            Nombre y Apellido *
+          </label>
+          <input
+            id="new-name"
+            type="text"
+            required
+            placeholder="Ej: Lucas Fernández"
+            class="w-full rounded-xl border border-[#2E2E2E] bg-[#0D0D0D] px-3.5 py-3 text-sm text-[#F5F5F5] placeholder-[#595959] focus:border-[#D4AF37] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="new-phone" class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#D4AF37] mb-1.5">
+            WhatsApp (solo números) *
+          </label>
+          <input
+            id="new-phone"
+            type="tel"
+            inputmode="tel"
+            required
+            placeholder="Ej: 3402595364"
+            class="w-full rounded-xl border border-[#2E2E2E] bg-[#0D0D0D] px-3.5 py-3 text-sm text-[#F5F5F5] placeholder-[#595959] focus:border-[#D4AF37] focus:outline-none"
+          />
+        </div>
+
+        <!-- Campo opcional: ¿Quién lo recomendó? -->
+        <div>
+          <label for="ref-search" class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#A3A3A3] mb-1.5">
+            ¿Quién lo recomendó? <span class="normal-case font-normal text-[#737373]">(opcional · suma +1 sello a ambos)</span>
+          </label>
+
+          <!-- Chip de referente seleccionado -->
+          <div id="ref-selected-chip" class="hidden items-center justify-between gap-2 rounded-xl border border-[#D4AF37]/60 bg-[#D4AF37]/10 px-3.5 py-2.5 text-sm">
+            <div class="min-w-0">
+              <span id="ref-selected-name" class="font-semibold text-[#F5F5F5] block truncate"></span>
+              <span id="ref-selected-meta" class="text-[11px] text-[#D4AF37]"></span>
+            </div>
+            <button id="btn-clear-ref" type="button" class="shrink-0 text-xs text-[#A3A3A3] hover:text-[#F5F5F5] px-2 py-1">
+              Quitar
+            </button>
+          </div>
+
+          <!-- Buscador de referente -->
+          <div id="ref-search-box" class="relative">
+            <input
+              id="ref-search"
+              type="text"
+              autocomplete="off"
+              placeholder="Buscar cliente referente por nombre o teléfono..."
+              class="w-full rounded-xl border border-[#2E2E2E] bg-[#0D0D0D] px-3.5 py-3 text-sm text-[#F5F5F5] placeholder-[#595959] focus:border-[#D4AF37] focus:outline-none"
+            />
+            <ul
+              id="ref-results"
+              class="hidden absolute left-0 right-0 mt-1 max-h-40 overflow-y-auto rounded-xl border border-[#2E2E2E] bg-[#0D0D0D] divide-y divide-[#262626] shadow-2xl z-20"
+            ></ul>
+          </div>
+        </div>
+
+        <p id="new-client-error" class="hidden rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300"></p>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button
+            id="btn-cancel-new-client"
+            type="button"
+            class="flex-1 rounded-xl border border-[#262626] bg-[#0D0D0D] py-3.5 text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] hover:text-[#F5F5F5]"
+          >
+            Cancelar
+          </button>
+          <button
+            id="btn-save-new-client"
+            type="submit"
+            class="flex-[2] rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] py-3.5 text-xs sm:text-sm font-bold uppercase tracking-[0.08em] text-[#0D0D0D] transition-colors disabled:opacity-50"
+          >
+            Guardar Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: CONFIRMAR CANJE DE 9.º CORTE GRATIS
+       ========================================================================= -->
+  <div id="modal-confirm-redeem" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-[#D4AF37] bg-[#161616] p-6 text-center shadow-2xl">
+      <div class="mx-auto h-12 w-12 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/50 flex items-center justify-center text-[#D4AF37] mb-3 font-display text-xl font-bold">
+        ★
+      </div>
+      <h2 class="font-display text-2xl font-bold uppercase text-[#F5F5F5]">
+        ¿Confirmar 9.º Corte Gratis?
+      </h2>
+      <p id="confirm-redeem-text" class="mt-2 text-sm text-[#A3A3A3]">
+        Se reiniciarán los sellos a 0 y se sumará +1 a premios canjeados.
+      </p>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button id="btn-cancel-redeem" type="button" class="rounded-xl border border-[#262626] bg-[#0D0D0D] py-3 text-xs font-semibold uppercase tracking-wider text-[#A3A3A3] hover:text-[#F5F5F5]">
+          Cancelar
+        </button>
+        <button id="btn-confirm-redeem" type="button" class="rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] py-3 text-xs font-bold uppercase tracking-wider text-[#0D0D0D]">
+          Sí, Canjear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         CONFIGURACIÓN SUPABASE Y CONSTANTES
+         ---------------------------------------------------------------------- */
+      const SUPABASE_URL = "https://rxltwzgaksczwpxmliuj.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_kT-EemqXNJ1LiUKdyU0YHw_iwqHgIAN";
+      const ADMIN_PIN = "2021";
+      const SESSION_KEY = "pe_admin_unlocked";
+      const MAX_SELLOS = 8;
+      const INACTIVE_DAYS = 25;
+
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      /* ----------------------------------------------------------------------
+         ESTADO EN MEMORIA
+         ---------------------------------------------------------------------- */
+      let pinBuffer = "";
+      let allClients = [];
+      let selectedClientId = null;
+      let selectedReferrer = null;
+      let qrScanner = null;
+      let qrRunning = false;
+      let actionBusy = false;
+      let toastTimer = null;
+
+      /* ----------------------------------------------------------------------
+         REFERENCIAS DOM
+         ---------------------------------------------------------------------- */
+      const viewLock = document.getElementById("view-lock");
+      const viewAdmin = document.getElementById("view-admin");
+      const pinDotsWrap = document.getElementById("pin-dots");
+      const pinDots = document.querySelectorAll(".pin-dot");
+      const pinError = document.getElementById("pin-error");
+
+      const toast = document.getElementById("toast");
+      const toastInner = document.getElementById("toast-inner");
+      const toastDot = document.getElementById("toast-dot");
+      const toastText = document.getElementById("toast-text");
+
+      const btnSync = document.getElementById("btn-sync");
+      const syncIcon = document.getElementById("sync-icon");
+      const btnLock = document.getElementById("btn-lock");
+
+      const tabBtnClients = document.getElementById("tab-btn-clients");
+      const tabBtnAlerts = document.getElementById("tab-btn-alerts");
+      const panelClients = document.getElementById("panel-clients");
+      const panelAlerts = document.getElementById("panel-alerts");
+      const countTotalClients = document.getElementById("count-total-clients");
+      const badgeTotalAlerts = document.getElementById("badge-total-alerts");
+
+      const searchInput = document.getElementById("search-input");
+      const btnClearSearch = document.getElementById("btn-clear-search");
+      const clientsList = document.getElementById("clients-list");
+      const clientsListHeading = document.getElementById("clients-list-heading");
+      const clientsListCount = document.getElementById("clients-list-count");
+
+      const clientDetailEmpty = document.getElementById("client-detail-empty");
+      const clientDetailCard = document.getElementById("client-detail-card");
+      const detailName = document.getElementById("detail-name");
+      const detailFreeBadge = document.getElementById("detail-free-badge");
+      const detailPhone = document.getElementById("detail-phone");
+      const detailLastVisit = document.getElementById("detail-last-visit");
+      const detailWaLink = document.getElementById("detail-wa-link");
+      const detailStampsText = document.getElementById("detail-stamps-text");
+      const detailStampsBar = document.getElementById("detail-stamps-bar");
+      const detailSellosNum = document.getElementById("detail-sellos-num");
+      const detailCortesNum = document.getElementById("detail-cortes-num");
+      const detailPremiosNum = document.getElementById("detail-premios-num");
+      const detailHistory = document.getElementById("detail-history");
+      const btnCloseDetail = document.getElementById("btn-close-detail");
+
+      const btnActionCut = document.getElementById("btn-action-cut");
+      const btnActionCutLabel = document.getElementById("btn-action-cut-label");
+      const btnActionRedeem = document.getElementById("btn-action-redeem");
+      const btnActionVisit = document.getElementById("btn-action-visit");
+
+      const countAlertAlmost = document.getElementById("count-alert-almost");
+      const countAlertInactive = document.getElementById("count-alert-inactive");
+      const listAlertAlmost = document.getElementById("list-alert-almost");
+      const listAlertInactive = document.getElementById("list-alert-inactive");
+
+      // Modal QR
+      const modalQr = document.getElementById("modal-qr");
+      const btnOpenQr = document.getElementById("btn-open-qr");
+      const btnCloseQr = document.getElementById("btn-close-qr");
+      const qrStatus = document.getElementById("qr-status");
+
+      // Modal Nuevo Cliente
+      const modalNewClient = document.getElementById("modal-new-client");
+      const btnOpenNewClient = document.getElementById("btn-open-new-client");
+      const btnCloseNewClient = document.getElementById("btn-close-new-client");
+      const btnCancelNewClient = document.getElementById("btn-cancel-new-client");
+      const formNewClient = document.getElementById("form-new-client");
+      const newNameInput = document.getElementById("new-name");
+      const newPhoneInput = document.getElementById("new-phone");
+      const refSearchInput = document.getElementById("ref-search");
+      const refSearchBox = document.getElementById("ref-search-box");
+      const refResults = document.getElementById("ref-results");
+      const refSelectedChip = document.getElementById("ref-selected-chip");
+      const refSelectedName = document.getElementById("ref-selected-name");
+      const refSelectedMeta = document.getElementById("ref-selected-meta");
+      const btnClearRef = document.getElementById("btn-clear-ref");
+      const newClientError = document.getElementById("new-client-error");
+      const btnSaveNewClient = document.getElementById("btn-save-new-client");
+
+      // Modal Confirmar Canje
+      const modalConfirmRedeem = document.getElementById("modal-confirm-redeem");
+      const confirmRedeemText = document.getElementById("confirm-redeem-text");
+      const btnCancelRedeem = document.getElementById("btn-cancel-redeem");
+      const btnConfirmRedeem = document.getElementById("btn-confirm-redeem");
+
+      /* ----------------------------------------------------------------------
+         UTILIDADES
+         ---------------------------------------------------------------------- */
+      function sanitizePhone(raw) {
+        return String(raw || "").replace(/\D/g, "");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatWaNumber(rawPhone) {
+        const digits = sanitizePhone(rawPhone);
+        if (!digits) return "";
+        if (digits.startsWith("54") && digits.length >= 12) return digits;
+        if (digits.startsWith("0") && digits.length >= 11) return "549" + digits.slice(1);
+        if (digits.length === 10) return "549" + digits;
+        return digits;
+      }
+
+      function getFirstName(fullName) {
+        const clean = String(fullName || "").trim();
+        return clean ? clean.split(/\s+/)[0] : "amigo";
+      }
+
+      function daysSince(isoDate) {
+        if (!isoDate) return null;
+        const diffMs = Date.now() - new Date(isoDate).getTime();
+        return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      }
+
+      function formatRelativeDate(isoDate) {
+        if (!isoDate) return "Sin visitas registradas";
+        const days = daysSince(isoDate);
+        if (days <= 0) return "Última visita: Hoy";
+        if (days === 1) return "Última visita: Ayer";
+        if (days < 30) return `Última visita: Hace ${days} días`;
+        return "Última visita: " + new Date(isoDate).toLocaleDateString("es-AR");
+      }
+
+      function formatDateTimeShort(isoDate) {
+        if (!isoDate) return "";
+        return new Date(isoDate).toLocaleDateString("es-AR", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "2-digit",
+        });
+      }
+
+      function showToast(message, type) {
+        toastText.textContent = message;
+        if (type === "error") {
+          toastInner.className = "rounded-xl border border-red-500/50 bg-[#1B1212] px-4 py-3 text-sm font-medium text-red-200 shadow-2xl shadow-black/75 flex items-center gap-2.5";
+          toastDot.className = "h-2 w-2 rounded-full bg-red-400 shrink-0";
+        } else {
+          toastInner.className = "rounded-xl border border-[#D4AF37]/60 bg-[#161616] px-4 py-3 text-sm font-medium text-[#F5F5F5] shadow-2xl shadow-black/75 flex items-center gap-2.5";
+          toastDot.className = "h-2 w-2 rounded-full bg-[#D4AF37] shrink-0";
+        }
+        toast.classList.remove("opacity-0", "-translate-y-2");
+        toast.classList.add("opacity-100", "translate-y-0");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add("opacity-0", "-translate-y-2");
+          toast.classList.remove("opacity-100", "translate-y-0");
+        }, 3200);
+      }
+
+      /* ----------------------------------------------------------------------
+         SISTEMA DE BLOQUEO CON PIN (2021)
+         ---------------------------------------------------------------------- */
+      function renderPinDots() {
+        pinDots.forEach(function (dot, idx) {
+          if (idx < pinBuffer.length) {
+            dot.classList.add("bg-[#D4AF37]", "border-[#D4AF37]", "scale-110");
+            dot.classList.remove("bg-transparent", "border-[#3A3A3A]");
+          } else {
+            dot.classList.remove("bg-[#D4AF37]", "border-[#D4AF37]", "scale-110");
+            dot.classList.add("bg-transparent", "border-[#3A3A3A]");
+          }
+        });
+      }
+
+      function handlePinDigit(digit) {
+        if (pinBuffer.length >= 4) return;
+        pinError.textContent = "";
+        pinBuffer += digit;
+        renderPinDots();
+
+        if (pinBuffer.length === 4) {
+          if (pinBuffer === ADMIN_PIN) {
+            sessionStorage.setItem(SESSION_KEY, "1");
+            unlockAdmin();
+          } else {
+            pinError.textContent = "PIN incorrecto";
+            pinDotsWrap.classList.remove("pin-shake");
+            void pinDotsWrap.offsetWidth;
+            pinDotsWrap.classList.add("pin-shake");
+            setTimeout(function () {
+              pinBuffer = "";
+              renderPinDots();
+            }, 350);
+          }
+        }
+      }
+
+      function unlockAdmin() {
+        viewLock.classList.add("hidden");
+        viewAdmin.classList.remove("hidden");
+        loadClients();
+      }
+
+      function lockAdmin() {
+        stopQrScanner();
+        sessionStorage.removeItem(SESSION_KEY);
+        pinBuffer = "";
+        renderPinDots();
+        pinError.textContent = "";
+        viewAdmin.classList.add("hidden");
+        viewLock.classList.remove("hidden");
+      }
+
+      document.querySelectorAll(".pin-key").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          handlePinDigit(btn.getAttribute("data-pin-key"));
+        });
+      });
+
+      document.getElementById("pin-clear").addEventListener("click", function () {
+        pinBuffer = "";
+        pinError.textContent = "";
+        renderPinDots();
+      });
+
+      document.getElementById("pin-back").addEventListener("click", function () {
+        pinBuffer = pinBuffer.slice(0, -1);
+        renderPinDots();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!viewLock.classList.contains("hidden")) {
+          if (/^[0-9]$/.test(event.key)) {
+            handlePinDigit(event.key);
+          } else if (event.key === "Backspace") {
+            pinBuffer = pinBuffer.slice(0, -1);
+            renderPinDots();
+          }
+        } else if (event.key === "Escape") {
+          if (!modalQr.classList.contains("hidden")) closeQrModal();
+          if (!modalNewClient.classList.contains("hidden")) closeNewClientModal();
+          if (!modalConfirmRedeem.classList.contains("hidden")) modalConfirmRedeem.classList.add("hidden");
+        }
+      });
+
+      btnLock.addEventListener("click", lockAdmin);
+
+      /* ----------------------------------------------------------------------
+         CARGA DE CLIENTES DESDE SUPABASE
+         ---------------------------------------------------------------------- */
+      async function loadClients() {
+        syncIcon.classList.add("animate-spin");
+        try {
+          const { data, error } = await db
+            .from("clientes")
+            .select("*")
+            .order("ultima_visita", { ascending: false, nullsFirst: false })
+            .order("creado_en", { ascending: false });
+
+          if (error) throw error;
+          allClients = data || [];
+          countTotalClients.textContent = String(allClients.length);
+
+          renderClientsList();
+          renderAlerts();
+
+          // Si había un cliente seleccionado, refrescamos su ficha
+          if (selectedClientId) {
+            const updated = allClients.find(function (c) {
+              return c.id === selectedClientId;
+            });
+            if (updated) {
+              renderClientDetail(updated);
+            } else {
+              clearSelectedClient();
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("Error al cargar clientes desde Supabase.", "error");
+        } finally {
+          setTimeout(function () {
+            syncIcon.classList.remove("animate-spin");
+          }, 300);
+        }
+      }
+
+      btnSync.addEventListener("click", loadClients);
+
+      /* ----------------------------------------------------------------------
+         PESTAÑAS: CLIENTES / ALERTAS
+         ---------------------------------------------------------------------- */
+      function setActiveTab(tab) {
+        const isClients = tab === "clients";
+        panelClients.classList.toggle("hidden", !isClients);
+        panelAlerts.classList.toggle("hidden", isClients);
+
+        tabBtnClients.setAttribute("aria-selected", isClients ? "true" : "false");
+        tabBtnAlerts.setAttribute("aria-selected", isClients ? "false" : "true");
+
+        if (isClients) {
+          tabBtnClients.className = "rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] bg-[#D4AF37] text-[#0D0D0D] transition-all";
+          tabBtnAlerts.className = "rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] text-[#A3A3A3] hover:text-[#F5F5F5] transition-all flex items-center justify-center gap-2";
+          badgeTotalAlerts.className = "inline-flex min-w-[22px] items-center justify-center rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 px-1.5 py-0.5 font-sans text-[11px] font-bold text-[#D4AF37]";
+        } else {
+          tabBtnClients.className = "rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] text-[#A3A3A3] hover:text-[#F5F5F5] transition-all";
+          tabBtnAlerts.className = "rounded-lg py-2.5 text-xs sm:text-sm font-display font-bold uppercase tracking-[0.12em] bg-[#D4AF37] text-[#0D0D0D] transition-all flex items-center justify-center gap-2";
+          badgeTotalAlerts.className = "inline-flex min-w-[22px] items-center justify-center rounded-full bg-[#0D0D0D] px-1.5 py-0.5 font-sans text-[11px] font-bold text-[#D4AF37]";
+        }
+      }
+
+      tabBtnClients.addEventListener("click", function () { setActiveTab("clients"); });
+      tabBtnAlerts.addEventListener("click", function () { setActiveTab("alerts"); });
+
+      /* ----------------------------------------------------------------------
+         LISTA Y BUSCADOR INSTANTÁNEO DE CLIENTES
+         ---------------------------------------------------------------------- */
+      function getFilteredClients() {
+        const q = searchInput.value.trim().toLowerCase();
+        const qDigits = sanitizePhone(q);
+
+        if (!q) return allClients;
+
+        return allClients.filter(function (c) {
+          const nameMatch = (c.nombre || "").toLowerCase().includes(q);
+          const phoneMatch = qDigits ? (c.telefono || "").includes(qDigits) : false;
+          return nameMatch || phoneMatch;
+        });
+      }
+
+      function renderClientsList() {
+        const filtered = getFilteredClients();
+        const hasQuery = searchInput.value.trim().length > 0;
+
+        clientsListHeading.textContent = hasQuery ? "Resultados de búsqueda" : "Todos los clientes";
+        clientsListCount.textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          clientsList.innerHTML = `
+            <li class="p-6 text-center text-sm text-[#737373]">
+              ${hasQuery ? "No se encontraron clientes con esa búsqueda." : "Todavía no hay clientes registrados."}
+            </li>
+          `;
+          return;
+        }
+
+        clientsList.innerHTML = filtered
+          .map(function (c) {
+            const sellos = Number(c.sellos) || 0;
+            const isSelected = c.id === selectedClientId;
+            const ready = sellos >= MAX_SELLOS;
+
+            return `
+              <li>
+                <button
+                  type="button"
+                  data-client-id="${c.id}"
+                  class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-colors ${
+                    isSelected ? "bg-[#D4AF37]/15" : "hover:bg-[#1E1E1E]"
+                  }"
+                >
+                  <div class="min-w-0">
+                    <p class="font-semibold text-sm text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</p>
+                    <p class="text-xs text-[#A3A3A3] font-mono mt-0.5">${escapeHtml(c.telefono)}</p>
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-display text-xs font-bold tracking-wider ${
+                      ready
+                        ? "bg-[#D4AF37] text-[#0D0D0D]"
+                        : sellos === 7
+                        ? "border border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#E5C158]"
+                        : "border border-[#2E2E2E] bg-[#0D0D0D] text-[#A3A3A3]"
+                    }">
+                      ${ready ? "★ 8/8 GRATIS" : `${sellos} / 8`}
+                    </span>
+                  </div>
+                </button>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      searchInput.addEventListener("input", function () {
+        btnClearSearch.classList.toggle("hidden", searchInput.value.length === 0);
+        btnClearSearch.classList.toggle("inline-flex", searchInput.value.length > 0);
+        renderClientsList();
+      });
+
+      btnClearSearch.addEventListener("click", function () {
+        searchInput.value = "";
+        btnClearSearch.classList.add("hidden");
+        btnClearSearch.classList.remove("inline-flex");
+        renderClientsList();
+        searchInput.focus();
+      });
+
+      clientsList.addEventListener("click", function (event) {
+        const btn = event.target.closest("[data-client-id]");
+        if (!btn) return;
+        selectClientById(btn.getAttribute("data-client-id"));
+      });
+
+      /* ----------------------------------------------------------------------
+         FICHA DEL CLIENTE + HISTORIAL DE MOVIMIENTOS
+         ---------------------------------------------------------------------- */
+      function selectClientById(id) {
+        const cliente = allClients.find(function (c) {
+          return c.id === id;
+        });
+        if (!cliente) return;
+        selectedClientId = cliente.id;
+        renderClientsList();
+        renderClientDetail(cliente);
+        loadClientHistory(cliente.id);
+
+        // En mobile scrollea suavemente a la ficha
+        if (window.innerWidth < 1024) {
+          clientDetailCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function clearSelectedClient() {
+        selectedClientId = null;
+        clientDetailCard.classList.add("hidden");
+        clientDetailEmpty.classList.remove("hidden");
+        renderClientsList();
+      }
+
+      btnCloseDetail.addEventListener("click", clearSelectedClient);
+
+      function renderClientDetail(c) {
+        const sellos = Math.max(0, Math.min(MAX_SELLOS, Number(c.sellos) || 0));
+        const hasFree = sellos >= MAX_SELLOS;
+
+        clientDetailEmpty.classList.add("hidden");
+        clientDetailCard.classList.remove("hidden");
+
+        detailName.textContent = c.nombre;
+        detailFreeBadge.classList.toggle("hidden", !hasFree);
+        detailPhone.textContent = c.telefono;
+        detailLastVisit.textContent = formatRelativeDate(c.ultima_visita);
+        detailWaLink.href = "https://wa.me/" + formatWaNumber(c.telefono);
+
+        detailStampsText.textContent = `${sellos} / ${MAX_SELLOS}`;
+        detailSellosNum.textContent = String(sellos);
+        detailCortesNum.textContent = String(Number(c.cortes_totales) || 0);
+        detailPremiosNum.textContent = String(Number(c.premios_canjeados) || 0);
+
+        // Barra visual de 8 sellos
+        let barHtml = "";
+        for (let i = 1; i <= MAX_SELLOS; i++) {
+          const filled = i <= sellos;
+          barHtml += `
+            <div class="h-8 rounded-lg flex items-center justify-center font-display text-xs font-bold ${
+              filled
+                ? "bg-[#D4AF37] text-[#0D0D0D]"
+                : "border border-[#262626] bg-[#0D0D0D] text-[#4D4D4D]"
+            }">
+              ${i}
+            </div>
+          `;
+        }
+        detailStampsBar.innerHTML = barHtml;
+
+        // Estado de los 3 botones de acción
+        if (hasFree) {
+          btnActionRedeem.classList.remove("hidden");
+          btnActionRedeem.classList.add("inline-flex");
+          btnActionRedeem.disabled = false;
+
+          // En 8 sellos, +1 Corte queda atenuado/avisa que primero canjee el premio
+          btnActionCut.disabled = true;
+          btnActionCutLabel.textContent = "Sellos completos (8/8) — Canjeá el 9.º gratis";
+        } else {
+          btnActionRedeem.classList.add("hidden");
+          btnActionRedeem.classList.remove("inline-flex");
+          btnActionRedeem.disabled = true;
+
+          btnActionCut.disabled = false;
+          btnActionCutLabel.textContent = "+1 Corte";
+        }
+      }
+
+      async function loadClientHistory(clienteId) {
+        detailHistory.innerHTML = `<li class="text-[#737373]">Cargando historial...</li>`;
+        try {
+          const { data, error } = await db
+            .from("movimientos")
+            .select("*")
+            .eq("cliente_id", clienteId)
+            .order("creado_en", { ascending: false })
+            .limit(6);
+
+          if (error) throw error;
+          if (!data || data.length === 0) {
+            detailHistory.innerHTML = `<li class="text-[#737373]">Sin movimientos registrados todavía.</li>`;
+            return;
+          }
+
+          const labels = {
+            corte: "Corte pago",
+            canje_9no_gratis: "Canje 9.º Gratis",
+            referido_bono: "Bono referido",
+            visita_sin_sello: "Visita sin sello",
+            ajuste: "Ajuste manual",
+          };
+
+          detailHistory.innerHTML = data
+            .map(function (m) {
+              const delta = Number(m.sellos_delta) || 0;
+              const deltaStr = delta > 0 ? `+${delta}` : String(delta);
+              const deltaClass =
+                delta > 0
+                  ? "text-[#D4AF37]"
+                  : delta < 0
+                  ? "text-emerald-400"
+                  : "text-[#737373]";
+
+              return `
+                <li class="flex items-center justify-between gap-2 rounded-lg border border-[#262626] bg-[#0D0D0D] px-3 py-2">
+                  <div class="min-w-0">
+                    <span class="font-medium text-[#F5F5F5]">${labels[m.tipo] || escapeHtml(m.tipo)}</span>
+                    ${m.nota ? `<span class="block text-[11px] text-[#737373] truncate">${escapeHtml(m.nota)}</span>` : ""}
+                  </div>
+                  <div class="shrink-0 text-right">
+                    <span class="font-display font-bold ${deltaClass}">${deltaStr}</span>
+                    <span class="block text-[10px] text-[#737373]">${formatDateTimeShort(m.creado_en)}</span>
+                  </div>
+                </li>
+              `;
+            })
+            .join("");
+        } catch (err) {
+          console.error(err);
+          detailHistory.innerHTML = `<li class="text-red-400">No se pudo cargar el historial.</li>`;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3 ACCIONES DE BARBERO EN SUPABASE
+         ---------------------------------------------------------------------- */
+      function getSelectedClient() {
+        return allClients.find(function (c) {
+          return c.id === selectedClientId;
+        });
+      }
+
+      function setActionsBusy(busy) {
+        actionBusy = busy;
+        btnActionCut.disabled = busy || ((getSelectedClient()?.sellos || 0) >= MAX_SELLOS);
+        btnActionRedeem.disabled = busy || ((getSelectedClient()?.sellos || 0) < MAX_SELLOS);
+        btnActionVisit.disabled = busy;
+      }
+
+      // 1) +1 Corte
+      btnActionCut.addEventListener("click", async function () {
+        if (actionBusy) return;
+        const cliente = getSelectedClient();
+        if (!cliente) return;
+
+        const oldSellos = Number(cliente.sellos) || 0;
+        if (oldSellos >= MAX_SELLOS) {
+          showToast("Ya tiene 8 sellos. Canjeá el 9.º corte gratis.", "error");
+          return;
+        }
+
+        const newSellos = Math.min(MAX_SELLOS, oldSellos + 1);
+        const newCortesTotales = (Number(cliente.cortes_totales) || 0) + 1;
+        const nowIso = new Date().toISOString();
+
+        setActionsBusy(true);
+        try {
+          const { error: updErr } = await db
+            .from("clientes")
+            .update({
+              sellos: newSellos,
+              cortes_totales: newCortesTotales,
+              ultima_visita: nowIso,
+            })
+            .eq("id", cliente.id);
+
+          if (updErr) throw updErr;
+
+          const { error: movErr } = await db.from("movimientos").insert([
+            {
+              cliente_id: cliente.id,
+              tipo: "corte",
+              sellos_delta: newSellos - oldSellos,
+              nota: `Corte registrado (${newSellos}/${MAX_SELLOS})`,
+            },
+          ]);
+          if (movErr) throw movErr;
+
+          if (navigator.vibrate) navigator.vibrate(60);
+          showToast(
+            newSellos === MAX_SELLOS
+              ? `¡${cliente.nombre} llegó a 8/8! Próximo corte GRATIS.`
+              : `+1 Corte sumado a ${cliente.nombre} (${newSellos}/${MAX_SELLOS}).`
+          );
+
+          await loadClients();
+          await loadClientHistory(cliente.id);
+        } catch (err) {
+          console.error(err);
+          showToast("No se pudo registrar el corte.", "error");
+        } finally {
+          setActionsBusy(false);
+        }
+      });
+
+      // 2) Canjear 9.º Gratis (con modal de confirmación)
+      btnActionRedeem.addEventListener("click", function () {
+        const cliente = getSelectedClient();
+        if (!cliente || (Number(cliente.sellos) || 0) < MAX_SELLOS) return;
+        confirmRedeemText.textContent = `Vas a canjear el 9.º corte gratis de ${cliente.nombre}. Sus sellos volverán a 0 y se sumará +1 premio canjeado.`;
+        modalConfirmRedeem.classList.remove("hidden");
+      });
+
+      btnCancelRedeem.addEventListener("click", function () {
+        modalConfirmRedeem.classList.add("hidden");
+      });
+
+      btnConfirmRedeem.addEventListener("click", async function () {
+        if (actionBusy) return;
+        const cliente = getSelectedClient();
+        if (!cliente) return;
+
+        modalConfirmRedeem.classList.add("hidden");
+        setActionsBusy(true);
+
+        const nowIso = new Date().toISOString();
+        const newPremios = (Number(cliente.premios_canjeados) || 0) + 1;
+
+        try {
+          const { error: updErr } = await db
+            .from("clientes")
+            .update({
+              sellos: 0,
+              premios_canjeados: newPremios,
+              ultima_visita: nowIso,
+            })
+            .eq("id", cliente.id);
+
+          if (updErr) throw updErr;
+
+          const { error: movErr } = await db.from("movimientos").insert([
+            {
+              cliente_id: cliente.id,
+              tipo: "canje_9no_gratis",
+              sellos_delta: -MAX_SELLOS,
+              nota: "Canje de 9.º corte gratis",
+            },
+          ]);
+          if (movErr) throw movErr;
+
+          if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
+          showToast(`¡9.º corte gratis canjeado para ${cliente.nombre}! Tarjeta reiniciada a 0/8.`);
+
+          await loadClients();
+          await loadClientHistory(cliente.id);
+        } catch (err) {
+          console.error(err);
+          showToast("Error al canjear el premio.", "error");
+        } finally {
+          setActionsBusy(false);
+        }
+      });
+
+      // 3) Visita sin sello
+      btnActionVisit.addEventListener("click", async function () {
+        if (actionBusy) return;
+        const cliente = getSelectedClient();
+        if (!cliente) return;
+
+        setActionsBusy(true);
+        const nowIso = new Date().toISOString();
+
+        try {
+          const { error: updErr } = await db
+            .from("clientes")
+            .update({ ultima_visita: nowIso })
+            .eq("id", cliente.id);
+
+          if (updErr) throw updErr;
+
+          const { error: movErr } = await db.from("movimientos").insert([
+            {
+              cliente_id: cliente.id,
+              tipo: "visita_sin_sello",
+              sellos_delta: 0,
+              nota: "Visita sin sello (barba / Plan Prepago)",
+            },
+          ]);
+          if (movErr) throw movErr;
+
+          showToast(`Visita sin sello registrada para ${cliente.nombre}.`);
+          await loadClients();
+          await loadClientHistory(cliente.id);
+        } catch (err) {
+          console.error(err);
+          showToast("No se pudo registrar la visita.", "error");
+        } finally {
+          setActionsBusy(false);
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         ALERTAS AUTOMÁTICAS + WHATSAPP PERSONALIZADO
+         ---------------------------------------------------------------------- */
+      function renderAlerts() {
+        // 1) A 1 corte del premio (sellos === 7)
+        const almostList = allClients.filter(function (c) {
+          return Number(c.sellos) === 7;
+        });
+
+        // 2) Inactivos (+25 días desde ultima_visita)
+        const inactiveList = allClients
+          .filter(function (c) {
+            const d = daysSince(c.ultima_visita);
+            return d !== null && d > INACTIVE_DAYS;
+          })
+          .sort(function (a, b) {
+            return new Date(a.ultima_visita) - new Date(b.ultima_visita);
+          });
+
+        countAlertAlmost.textContent = String(almostList.length);
+        countAlertInactive.textContent = String(inactiveList.length);
+        badgeTotalAlerts.textContent = String(almostList.length + inactiveList.length);
+
+        if (almostList.length === 0) {
+          listAlertAlmost.innerHTML = `<li class="p-6 text-center text-sm text-[#737373]">No hay clientes con 7 sellos en este momento.</li>`;
+        } else {
+          listAlertAlmost.innerHTML = almostList
+            .map(function (c) {
+              const firstName = getFirstName(c.nombre);
+              const msg = `¡Hola ${firstName}! Te escribimos de Pueblo Esther's Barber Shop. Ya tenés 7 sellos en tu tarjeta del Club: ¡estás a solo 1 corte de desbloquear tu 9.º corte GRATIS! Reservá tu próximo turno acá: https://puebloesther.wonoma.com`;
+              const waHref = `https://wa.me/${formatWaNumber(c.telefono)}?text=${encodeURIComponent(msg)}`;
+
+              return `
+                <li class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="font-semibold text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</span>
+                      <span class="rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/40 px-2 py-0.5 font-display text-[11px] font-bold text-[#D4AF37]">7/8</span>
+                    </div>
+                    <p class="text-xs text-[#A3A3A3] mt-0.5">${escapeHtml(c.telefono)} · ${formatRelativeDate(c.ultima_visita)}</p>
+                  </div>
+                  <a
+                    href="${waHref}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-[#0D0D0D] font-bold text-xs uppercase tracking-wider px-4 py-2.5 transition-colors"
+                  >
+                    <span>Enviar WhatsApp</span>
+                  </a>
+                </li>
+              `;
+            })
+            .join("");
+        }
+
+        if (inactiveList.length === 0) {
+          listAlertInactive.innerHTML = `<li class="p-6 text-center text-sm text-[#737373]">No hay clientes con más de ${INACTIVE_DAYS} días sin visitar.</li>`;
+        } else {
+          listAlertInactive.innerHTML = inactiveList
+            .map(function (c) {
+              const firstName = getFirstName(c.nombre);
+              const days = daysSince(c.ultima_visita);
+              const sellos = Number(c.sellos) || 0;
+              const sellosTxt =
+                sellos === 8
+                  ? "¡tu 9.º corte GRATIS listo para canjear"
+                  : sellos === 1
+                  ? "1 sello acumulado"
+                  : `${sellos} sellos acumulados`;
+              const msg = `¡Hola ${firstName}! Hace unos días que no te vemos por Pueblo Esther's Barber Shop y te recordamos que tenés ${sellosTxt} en tu tarjeta del Club. Cuando quieras pasar a renovar el corte sin esperas, reservá acá: https://puebloesther.wonoma.com`;
+              const waHref = `https://wa.me/${formatWaNumber(c.telefono)}?text=${encodeURIComponent(msg)}`;
+
+              return `
+                <li class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-semibold text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</span>
+                      <span class="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300">
+                        Hace ${days} días
+                      </span>
+                    </div>
+                    <p class="text-xs text-[#A3A3A3] mt-0.5">${escapeHtml(c.telefono)} · ${sellos}/8 sellos</p>
+                  </div>
+                  <a
+                    href="${waHref}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#0D0D0D] hover:bg-[#25D366] hover:text-[#0D0D0D] text-[#25D366] font-bold text-xs uppercase tracking-wider px-4 py-2.5 transition-colors"
+                  >
+                    <span>Reactivar por WhatsApp</span>
+                  </a>
+                </li>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         ESCÁNER QR (html5-qrcode)
+         ---------------------------------------------------------------------- */
+      async function openQrModal() {
+        modalQr.classList.remove("hidden");
+        qrStatus.textContent = "Iniciando cámara...";
+
+        if (typeof window.Html5Qrcode !== "function") {
+          qrStatus.textContent = "No se pudo cargar el módulo de cámara.";
+          return;
+        }
+
+        try {
+          qrScanner = new window.Html5Qrcode("qr-reader");
+          await qrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            onQrDecoded
+          );
+          qrRunning = true;
+          qrStatus.textContent = "Cámara activa · Enfocá el código QR del cliente";
+        } catch (err) {
+          console.error(err);
+          qrStatus.textContent = "No se pudo acceder a la cámara. Verificá los permisos del navegador (requiere HTTPS).";
+        }
+      }
+
+      async function stopQrScanner() {
+        if (qrScanner && qrRunning) {
+          try {
+            await qrScanner.stop();
+            await qrScanner.clear();
+          } catch (e) {
+            // ignorar si ya se detuvo
+          }
+        }
+        qrRunning = false;
+        qrScanner = null;
+      }
+
+      async function closeQrModal() {
+        await stopQrScanner();
+        modalQr.classList.add("hidden");
+      }
+
+      async function onQrDecoded(decodedText) {
+        if (!qrRunning) return;
+        const phone = sanitizePhone(decodedText);
+        if (!phone) return;
+
+        await closeQrModal();
+        if (navigator.vibrate) navigator.vibrate(80);
+
+        setActiveTab("clients");
+
+        // Buscar primero en caché local
+        let found = allClients.find(function (c) {
+          return c.telefono === phone;
+        });
+
+        // Si no está en caché, consultar directo a Supabase por si acaba de registrarse
+        if (!found) {
+          try {
+            const { data } = await db
+              .from("clientes")
+              .select("*")
+              .eq("telefono", phone)
+              .maybeSingle();
+            if (data) {
+              await loadClients();
+              found = allClients.find(function (c) {
+                return c.id === data.id;
+              }) || data;
+            }
+          } catch (err) {
+            console.error(err);
+          }
+        }
+
+        if (found) {
+          searchInput.value = "";
+          btnClearSearch.classList.add("hidden");
+          selectClientById(found.id);
+          showToast(`Cliente detectado: ${found.nombre}`);
+        } else {
+          showToast(`No encontramos el teléfono ${phone}. Podés darlo de alta ahora.`, "error");
+          openNewClientModal(phone);
+        }
+      }
+
+      btnOpenQr.addEventListener("click", openQrModal);
+      btnCloseQr.addEventListener("click", closeQrModal);
+
+      /* ----------------------------------------------------------------------
+         MODAL: NUEVO CLIENTE + REFERIDO (+1 SELLO A AMBOS)
+         ---------------------------------------------------------------------- */
+      function openNewClientModal(prefillPhone) {
+        formNewClient.reset();
+        newPhoneInput.value = prefillPhone || "";
+        clearReferrerSelection();
+        newClientError.classList.add("hidden");
+        modalNewClient.classList.remove("hidden");
+        setTimeout(function () {
+          newNameInput.focus();
+        }, 60);
+      }
+
+      function closeNewClientModal() {
+        modalNewClient.classList.add("hidden");
+      }
+
+      function clearReferrerSelection() {
+        selectedReferrer = null;
+        refSearchInput.value = "";
+        refResults.innerHTML = "";
+        refResults.classList.add("hidden");
+        refSelectedChip.classList.add("hidden");
+        refSelectedChip.classList.remove("flex");
+        refSearchBox.classList.remove("hidden");
+      }
+
+      function selectReferrer(cliente) {
+        selectedReferrer = cliente;
+        refSelectedName.textContent = cliente.nombre;
+        refSelectedMeta.textContent = `${cliente.telefono} · ${cliente.sellos}/8 sellos actuales`;
+        refResults.classList.add("hidden");
+        refSearchBox.classList.add("hidden");
+        refSelectedChip.classList.remove("hidden");
+        refSelectedChip.classList.add("flex");
+      }
+
+      refSearchInput.addEventListener("input", function () {
+        const q = refSearchInput.value.trim().toLowerCase();
+        const qDigits = sanitizePhone(q);
+
+        if (q.length < 1) {
+          refResults.classList.add("hidden");
+          return;
+        }
+
+        const matches = allClients
+          .filter(function (c) {
+            const mName = (c.nombre || "").toLowerCase().includes(q);
+            const mPhone = qDigits ? (c.telefono || "").includes(qDigits) : false;
+            return mName || mPhone;
+          })
+          .slice(0, 6);
+
+        if (matches.length === 0) {
+          refResults.innerHTML = `<li class="px-3.5 py-2.5 text-xs text-[#737373]">Sin coincidencias</li>`;
+        } else {
+          refResults.innerHTML = matches
+            .map(function (c) {
+              return `
+                <li>
+                  <button type="button" data-ref-id="${c.id}" class="w-full text-left px-3.5 py-2.5 hover:bg-[#1E1E1E] flex items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-[#F5F5F5] truncate">${escapeHtml(c.nombre)}</span>
+                    <span class="font-mono text-[#A3A3A3] shrink-0">${escapeHtml(c.telefono)}</span>
+                  </button>
+                </li>
+              `;
+            })
+            .join("");
+        }
+
+        refResults.classList.remove("hidden");
+      });
+
+      refResults.addEventListener("click", function (event) {
+        const btn = event.target.closest("[data-ref-id]");
+        if (!btn) return;
+        const refId = btn.getAttribute("data-ref-id");
+        const found = allClients.find(function (c) {
+          return c.id === refId;
+        });
+        if (found) selectReferrer(found);
+      });
+
+      btnClearRef.addEventListener("click", clearReferrerSelection);
+      btnOpenNewClient.addEventListener("click", function () { openNewClientModal(""); });
+      btnCloseNewClient.addEventListener("click", closeNewClientModal);
+      btnCancelNewClient.addEventListener("click", closeNewClientModal);
+
+      formNewClient.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        newClientError.classList.add("hidden");
+
+        const nombre = newNameInput.value.trim();
+        const telefono = sanitizePhone(newPhoneInput.value);
+
+        if (nombre.length < 2) {
+          newClientError.textContent = "Ingresá el nombre del cliente.";
+          newClientError.classList.remove("hidden");
+          return;
+        }
+        if (telefono.length < 8 || telefono.length > 15) {
+          newClientError.textContent = "Ingresá un número de WhatsApp válido (solo números, mínimo 8 dígitos).";
+          newClientError.classList.remove("hidden");
+          return;
+        }
+
+        // Verificar duplicado en memoria
+        const duplicate = allClients.find(function (c) {
+          return c.telefono === telefono;
+        });
+        if (duplicate) {
+          newClientError.textContent = `Ese teléfono ya está registrado a nombre de ${duplicate.nombre}.`;
+          newClientError.classList.remove("hidden");
+          return;
+        }
+
+        btnSaveNewClient.disabled = true;
+        btnSaveNewClient.textContent = "GUARDANDO...";
+
+        try {
+          const hasRef = Boolean(selectedReferrer);
+          const initialSellos = hasRef ? 1 : 0;
+
+          // 1. Crear nuevo cliente
+          const { data: created, error: createErr } = await db
+            .from("clientes")
+            .insert([
+              {
+                nombre: nombre,
+                telefono: telefono,
+                sellos: initialSellos,
+                cortes_totales: 0,
+                premios_canjeados: 0,
+                referido_por: hasRef ? selectedReferrer.id : null,
+              },
+            ])
+            .select("*")
+            .single();
+
+          if (createErr) throw createErr;
+
+          // 2. Si tiene referente: sumar +1 sello a ambos y registrar referido_bono
+          if (hasRef && created) {
+            const refOldSellos = Number(selectedReferrer.sellos) || 0;
+            const refNewSellos = Math.min(MAX_SELLOS, refOldSellos + 1);
+            const refDelta = refNewSellos - refOldSellos;
+
+            if (refDelta > 0) {
+              const { error: refUpdErr } = await db
+                .from("clientes")
+                .update({ sellos: refNewSellos })
+                .eq("id", selectedReferrer.id);
+              if (refUpdErr) throw refUpdErr;
+            }
+
+            const movimientosReferido = [
+              {
+                cliente_id: created.id,
+                tipo: "referido_bono",
+                sellos_delta: 1,
+                nota: `Bono por referido de ${selectedReferrer.nombre}`,
+              },
+              {
+                cliente_id: selectedReferrer.id,
+                tipo: "referido_bono",
+                sellos_delta: refDelta,
+                nota:
+                  refDelta > 0
+                    ? `Bono por recomendar a ${created.nombre}`
+                    : `Recomendó a ${created.nombre} (ya estaba en 8/8 sellos)`,
+              },
+            ];
+
+            const { error: movErr } = await db.from("movimientos").insert(movimientosReferido);
+            if (movErr) throw movErr;
+          }
+
+          closeNewClientModal();
+          setActiveTab("clients");
+          await loadClients();
+          if (created && created.id) {
+            selectClientById(created.id);
+          }
+
+          showToast(
+            hasRef
+              ? `¡${nombre} registrado! +1 sello bonificado a ambos.`
+              : `¡${nombre} registrado en el Club!`
+          );
+        } catch (err) {
+          console.error(err);
+          newClientError.textContent =
+            err && err.code === "23505"
+              ? "Ese número de WhatsApp ya existe en la base de datos."
+              : "No se pudo guardar el cliente. Revisá la conexión.";
+          newClientError.classList.remove("hidden");
+        } finally {
+          btnSaveNewClient.disabled = false;
+          btnSaveNewClient.textContent = "Guardar Cliente";
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         FALLBACK DE LOGOS
+         ---------------------------------------------------------------------- */
+      function initImageFallbacks() {
+        document.querySelectorAll("img[data-fallback]").forEach(function (img) {
+          const fallback = document.getElementById(img.getAttribute("data-fallback"));
+          if (!fallback) return;
+
+          function showFallback() {
+            img.classList.add("hidden");
+            fallback.classList.remove("hidden");
+            fallback.classList.add("flex");
+          }
+
+          img.addEventListener("error", showFallback);
+          if (img.complete && img.naturalWidth === 0) showFallback();
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         ARRANQUE
+         ---------------------------------------------------------------------- */
+      initImageFallbacks();
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        unlockAdmin();
+      }
+    })();
+  </script>
+</body>
+</html>
