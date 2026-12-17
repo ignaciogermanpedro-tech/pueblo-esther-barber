@@ -16,7 +16,7 @@
   <meta property="og:locale" content="es_AR" />
   <meta property="og:title" content="Pueblo Esther's Barber Shop | Tu corte, a horario y sin esperas" />
   <meta property="og:description"
-    content="Reservá tu turno online en Ruta 21 y 12 de Octubre, Pueblo Esther. Planes prepagos para congelar tu precio y horario corrido de martes a sábado." />
+    content="Reservá tu turno online en Ruta 21 y 12 de Octubre, Pueblo Esther. Pase Ilimitado, Membresías Director y horario corrido de martes a sábado." />
   <meta property="og:image" content="./images/hero-local.jpg" />
 
   <!-- =========================================================================
@@ -228,7 +228,7 @@
       <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1">
         <a href="#servicios"
           class="px-3 py-3 rounded-lg text-base font-medium text-[#F5F5F5] hover:bg-[#161616] hover:text-[#D4AF37] transition-colors">
-          Servicios y Planes
+          Servicios y Membresías
         </a>
         <a href="#equipo"
           class="px-3 py-3 rounded-lg text-base font-medium text-[#F5F5F5] hover:bg-[#161616] hover:text-[#D4AF37] transition-colors">
@@ -311,7 +311,7 @@
 
             <a href="#servicios"
               class="inline-flex items-center justify-center rounded-xl border border-[#F5F5F5]/25 hover:border-[#D4AF37] bg-[#0D0D0D]/55 hover:bg-[#161616] text-[#F5F5F5] hover:text-[#D4AF37] font-semibold text-sm sm:text-base tracking-[0.07em] uppercase px-7 py-4 transition-all duration-200 backdrop-blur-sm">
-              VER SERVICIOS Y PLANES
+              VER SERVICIOS Y MEMBRESÍAS
             </a>
           </div>
 
@@ -349,21 +349,21 @@
     </section>
 
     <!-- =======================================================================
-         SECCIÓN 2: SERVICIOS Y PLANES PREPAGOS (PESTAÑAS INTERACTIVAS)
+         SECCIÓN 2: SERVICIOS INDIVIDUALES Y MEMBRESÍAS
          ======================================================================= -->
     <section id="servicios" class="py-20 sm:py-24 bg-[#161616] border-t border-[#262626]">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Encabezado de sección -->
         <div class="text-center max-w-2xl mx-auto reveal">
           <span class="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37] mb-3">
-            Tarifas y Planes Prepagos
+            Tarifario y Membresías
           </span>
           <h2 class="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-[#F5F5F5]">
             Elegí tu nivel y reservá
           </h2>
           <p class="mt-4 text-sm sm:text-base text-[#A3A3A3] leading-relaxed">
-            Trabajamos por niveles de experiencia para que elijas al barbero ideal para vos. Si venís seguido, aprovechá
-            nuestros Planes Prepagos y congelá tu precio.
+            Trabajamos por niveles de experiencia para que elijas al barbero ideal para vos. Y si venís seguido,
+            sumate al <strong class="text-[#F5F5F5]">Pase Ilimitado</strong> o a las <strong class="text-[#F5F5F5]">Membresías Director</strong>.
           </p>
         </div>
 
@@ -374,7 +374,7 @@
             <!-- Se renderiza desde app.js / servicios.js -->
           </div>
 
-          <!-- Panel de servicios y planes prepagos -->
+          <!-- Panel de servicios individuales -->
           <div id="services-panel" role="tabpanel" tabindex="0"
             class="mt-6 rounded-2xl border border-[#262626] bg-[#0D0D0D] p-5 sm:p-8 lg:p-10 shadow-2xl shadow-black/40">
             <!-- Se renderiza desde app.js / servicios.js -->
@@ -384,6 +384,13 @@
                 <a href="https://puebloesther.wonoma.com" class="text-[#D4AF37] underline">Wonoma</a>.
               </p>
             </noscript>
+          </div>
+        </div>
+
+        <!-- Bloque de Membresías: Pase Ilimitado + Membresías Director -->
+        <div id="membresias" class="mt-16 pt-14 border-t border-[#262626] reveal">
+          <div id="memberships-container">
+            <!-- Se renderiza dinámicamente desde app.js / servicios.js -->
           </div>
         </div>
       </div>
@@ -403,12 +410,12 @@
             Conocé a quienes te atienden
           </h2>
           <p class="mt-4 text-sm sm:text-base text-[#A3A3A3]">
-            Tres profesionales, un mismo estándar de calidad y puntualidad.
+            Cuatro profesionales, un mismo estándar de calidad y puntualidad.
           </p>
         </div>
 
-        <!-- Grilla de 3 tarjetas -->
-        <div class="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+        <!-- Grilla de 4 tarjetas (1 col mobile, 2 cols tablet, 4 cols desktop) -->
+        <div class="mt-12 sm:mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <!-- Tarjeta 1: Nacho — Director -->
           <article
             class="reveal group rounded-2xl border border-[#262626] bg-[#161616] overflow-hidden flex flex-col transition-all duration-300 hover:border-[#D4AF37]/50">
@@ -437,7 +444,7 @@
               </span>
             </div>
 
-            <div class="p-6 flex flex-col flex-1 justify-between">
+            <div class="p-5 flex flex-col flex-1 justify-between">
               <div>
                 <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
                   Nacho <span class="text-[#D4AF37] font-medium">— Director</span>
@@ -450,7 +457,7 @@
               <div class="mt-6 pt-4 border-t border-[#262626] flex items-center justify-between gap-3">
                 <a href="#servicios" data-select-tier="director"
                   class="text-xs font-semibold uppercase tracking-[0.12em] text-[#D4AF37] hover:text-[#E5C158] transition-colors">
-                  Ver tarifas de Nacho →
+                  Ver tarifas →
                 </a>
                 <a href="https://puebloesther.wonoma.com" target="_blank" rel="noopener noreferrer"
                   data-track="Schedule" data-track-label="Equipo Reservar Nacho"
@@ -489,7 +496,7 @@
               </span>
             </div>
 
-            <div class="p-6 flex flex-col flex-1 justify-between">
+            <div class="p-5 flex flex-col flex-1 justify-between">
               <div>
                 <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
                   Facu <span class="text-[#D4AF37] font-medium">— Senior</span>
@@ -501,7 +508,7 @@
               <div class="mt-6 pt-4 border-t border-[#262626] flex items-center justify-between gap-3">
                 <a href="#servicios" data-select-tier="senior"
                   class="text-xs font-semibold uppercase tracking-[0.12em] text-[#D4AF37] hover:text-[#E5C158] transition-colors">
-                  Ver tarifas de Facu →
+                  Ver tarifas →
                 </a>
                 <a href="https://puebloesther.wonoma.com" target="_blank" rel="noopener noreferrer"
                   data-track="Schedule" data-track-label="Equipo Reservar Facu"
@@ -512,11 +519,11 @@
             </div>
           </article>
 
-          <!-- Tarjeta 3: Maxi — Staff -->
+          <!-- Tarjeta 3: Maxi — Senior -->
           <article
             class="reveal group rounded-2xl border border-[#262626] bg-[#161616] overflow-hidden flex flex-col transition-all duration-300 hover:border-[#D4AF37]/50">
             <div class="relative aspect-[4/5] bg-[#111111] overflow-hidden">
-              <img src="./images/maxi.jpg" alt="Maxi — Barbero Staff en Pueblo Esther's Barber Shop" loading="lazy"
+              <img src="./images/maxi.jpg" alt="Maxi — Barbero Senior en Pueblo Esther's Barber Shop" loading="lazy"
                 data-fallback="fallback-maxi"
                 class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
               <!-- Fallback elegante si aún no se cargó maxi.jpg -->
@@ -527,9 +534,66 @@
                   M
                 </div>
                 <span class="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-[#D4AF37]">
-                  Staff
+                  Senior
                 </span>
                 <span class="mt-1 text-xs text-[#737373]">Pueblo Esther's Barber Shop</span>
+              </div>
+              <div
+                class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161616] via-[#161616]/50 to-transparent pointer-events-none">
+              </div>
+              <span
+                class="absolute top-4 left-4 inline-flex items-center rounded-md bg-[#0D0D0D]/85 border border-[#D4AF37]/45 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37] backdrop-blur-sm">
+                Senior
+              </span>
+            </div>
+
+            <div class="p-5 flex flex-col flex-1 justify-between">
+              <div>
+                <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                  Maxi <span class="text-[#D4AF37] font-medium">— Senior</span>
+                </h3>
+                <p class="mt-3 text-sm text-[#A3A3A3] leading-relaxed">
+                  Precisión, estilo actual y criterio técnico consolidado para lograr terminaciones prolijas en cada visita.
+                </p>
+              </div>
+              <div class="mt-6 pt-4 border-t border-[#262626] flex items-center justify-between gap-3">
+                <a href="#servicios" data-select-tier="senior"
+                  class="text-xs font-semibold uppercase tracking-[0.12em] text-[#D4AF37] hover:text-[#E5C158] transition-colors">
+                  Ver tarifas →
+                </a>
+                <a href="https://puebloesther.wonoma.com" target="_blank" rel="noopener noreferrer"
+                  data-track="Schedule" data-track-label="Equipo Reservar Maxi"
+                  class="text-xs font-semibold uppercase tracking-[0.1em] text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">
+                  Reservar
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Tarjeta 4: Jesús — Staff -->
+          <article
+            class="reveal group rounded-2xl border border-[#262626] bg-[#161616] overflow-hidden flex flex-col transition-all duration-300 hover:border-[#D4AF37]/50">
+            <div class="relative aspect-[4/5] bg-[#111111] overflow-hidden">
+              <img src="./images/jesus.jpg" alt="Jesús — Barbero Staff en Pueblo Esther's Barber Shop" loading="lazy"
+                data-fallback="fallback-jesus"
+                onerror="this.classList.add('hidden'); var fb = document.getElementById('fallback-jesus'); if (fb) { fb.classList.remove('hidden'); fb.classList.add('flex'); }"
+                class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+              <!-- Fallback automático negro y dorado con el logo de la barbería si aún no se subió jesus.jpg -->
+              <div id="fallback-jesus"
+                class="hidden absolute inset-0 flex-col items-center justify-center p-6 text-center bg-[radial-gradient(circle_at_center,_rgba(212,175,55,0.16)_0%,_#141414_58%,_#0D0D0D_100%)]">
+                <div
+                  class="h-28 w-28 rounded-full border-2 border-[#D4AF37]/70 bg-[#0D0D0D] p-4 flex items-center justify-center shadow-[0_0_28px_rgba(212,175,55,0.2)]">
+                  <img src="./images/logo.png" alt="Logo Pueblo Esther's Barber Shop"
+                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                    class="w-full h-full object-contain" />
+                  <span class="hidden font-display text-2xl font-bold tracking-wider text-[#D4AF37]">PE</span>
+                </div>
+                <span class="mt-4 font-display text-base font-bold uppercase tracking-[0.2em] text-[#F5F5F5]">
+                  Jesús
+                </span>
+                <span class="mt-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#D4AF37]">
+                  Staff · Pueblo Esther's
+                </span>
               </div>
               <div
                 class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#161616] via-[#161616]/50 to-transparent pointer-events-none">
@@ -540,22 +604,22 @@
               </span>
             </div>
 
-            <div class="p-6 flex flex-col flex-1 justify-between">
+            <div class="p-5 flex flex-col flex-1 justify-between">
               <div>
                 <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
-                  Maxi <span class="text-[#D4AF37] font-medium">— Staff</span>
+                  Jesús <span class="text-[#D4AF37] font-medium">— Staff</span>
                 </h3>
                 <p class="mt-3 text-sm text-[#A3A3A3] leading-relaxed">
-                  Prolijidad, técnica actualizada y atención dedicada para que salgas impecable en cada visita.
+                  Prolijidad, técnica actualizada y atención dedicada para que salgas impecable en cada turno.
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-[#262626] flex items-center justify-between gap-3">
                 <a href="#servicios" data-select-tier="staff"
                   class="text-xs font-semibold uppercase tracking-[0.12em] text-[#D4AF37] hover:text-[#E5C158] transition-colors">
-                  Ver tarifas de Maxi →
+                  Ver tarifas →
                 </a>
                 <a href="https://puebloesther.wonoma.com" target="_blank" rel="noopener noreferrer"
-                  data-track="Schedule" data-track-label="Equipo Reservar Maxi"
+                  data-track="Schedule" data-track-label="Equipo Reservar Jesús"
                   class="text-xs font-semibold uppercase tracking-[0.1em] text-[#F5F5F5] hover:text-[#D4AF37] transition-colors">
                   Reservar
                 </a>
