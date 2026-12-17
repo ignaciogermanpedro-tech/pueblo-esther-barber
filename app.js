@@ -3,7 +3,8 @@
  * LÓGICA PRINCIPAL — PUEBLO ESTHER'S BARBER SHOP
  * JavaScript Vanilla (0 dependencias)
  * - Tracking de conversiones Meta Pixel (fbq) y Google Tag Manager (dataLayer)
- * - Pestañas interactivas de Servicios y Planes Prepagos desde servicios.js
+ * - Pestañas interactivas de Servicios Individuales y Membresías desde servicios.js
+ * - Acordeón desplegable de condiciones del Pase Ilimitado
  * - Menú móvil accesible y navbar reactiva al scroll
  * - Fallbacks elegantes para imágenes aún no cargadas
  * - Resaltado dinámico del día actual en la tabla de horarios
@@ -59,7 +60,7 @@
   });
 
   /* --------------------------------------------------------------------------
-     2. FORMATEO DE MONEDA ARGENTINA ($14.000)
+     2. FORMATEO DE MONEDA ARGENTINA ($15.000)
      -------------------------------------------------------------------------- */
   const arsFormatter = new Intl.NumberFormat("es-AR", {
     maximumFractionDigits: 0,
@@ -70,10 +71,11 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. PESTAÑAS DE SERVICIOS Y PLANES PREPAGOS
+     3. PESTAÑAS DE SERVICIOS INDIVIDUALES POR NIVEL
      -------------------------------------------------------------------------- */
   const tabListEl = document.getElementById("services-tablist");
   const panelEl = document.getElementById("services-panel");
+  const membershipsEl = document.getElementById("memberships-container");
   let activeTierId = config && config.niveles && config.niveles[0] ? config.niveles[0].id : "staff";
 
   function renderTabs() {
@@ -91,7 +93,7 @@
             aria-controls="services-panel"
             data-tier-id="${nivel.id}"
             tabindex="${isActive ? "0" : "-1"}"
-            class="group relative flex-1 min-w-0 px-3 sm:px-5 py-3.5 rounded-lg text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+            class="group relative flex-1 min-w-0 px-2.5 sm:px-5 py-3.5 rounded-lg text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
               isActive
                 ? "bg-[#D4AF37] text-[#0D0D0D] shadow-lg shadow-[#D4AF37]/15"
                 : "text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-[#1E1E1E]"
@@ -100,7 +102,7 @@
             <span class="block font-display text-sm sm:text-base font-bold tracking-[0.12em] uppercase leading-tight">
               ${nivel.etiquetaTab}
             </span>
-            <span class="block text-xs mt-0.5 font-medium ${
+            <span class="block text-[11px] sm:text-xs mt-0.5 font-medium truncate ${
               isActive ? "text-[#0D0D0D]/80" : "text-[#737373] group-hover:text-[#A3A3A3]"
             }">
               (${nivel.barbero})
@@ -109,6 +111,31 @@
         `;
       })
       .join("");
+  }
+
+  function renderServiceItem(servicio) {
+    return `
+      <li class="flex items-center justify-between gap-4 py-4 border-b border-[#262626] last:border-b-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-base sm:text-lg font-semibold text-[#F5F5F5]">
+              ${servicio.nombre}
+            </h3>
+            ${
+              servicio.destacado
+                ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">Popular</span>`
+                : ""
+            }
+          </div>
+          <p class="text-sm text-[#A3A3A3] mt-0.5">${servicio.descripcion}</p>
+        </div>
+        <div class="shrink-0 text-right">
+          <span class="font-display text-xl sm:text-2xl font-bold tracking-wide text-[#F5F5F5]">
+            ${formatPrice(servicio.precio)}
+          </span>
+        </div>
+      </li>
+    `;
   }
 
   function renderPanel(tierId) {
@@ -121,74 +148,17 @@
 
     if (!nivel) return;
 
-    const serviciosHtml = nivel.servicios
-      .map(function (servicio) {
-        return `
-          <li class="flex items-center justify-between gap-4 py-4 border-b border-[#262626] last:border-b-0">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h3 class="text-base sm:text-lg font-semibold text-[#F5F5F5]">
-                  ${servicio.nombre}
-                </h3>
-                ${
-                  servicio.destacado
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">Popular</span>`
-                    : ""
-                }
-              </div>
-              <p class="text-sm text-[#A3A3A3] mt-0.5">${servicio.descripcion}</p>
-            </div>
-            <div class="shrink-0 text-right">
-              <span class="font-display text-xl sm:text-2xl font-bold tracking-wide text-[#F5F5F5]">
-                ${formatPrice(servicio.precio)}
-              </span>
-            </div>
-          </li>
-        `;
-      })
-      .join("");
+    const serviciosHtml = nivel.servicios.map(renderServiceItem).join("");
+    const adicionales = Array.isArray(config.serviciosAdicionales) ? config.serviciosAdicionales : [];
+    const adicionalesHtml = adicionales.map(renderServiceItem).join("");
 
-    const planesHtml = nivel.planes
-      .map(function (plan) {
-        return `
-          <div class="relative rounded-xl border border-[#D4AF37]/50 plan-card-glow p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-200 hover:border-[#D4AF37]">
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4AF37] mb-1.5">
-                  ${plan.badge || "Plan Prepago"}
-                </span>
-                <h4 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
-                  ${plan.nombre}
-                </h4>
-                <p class="text-sm text-[#A3A3A3] mt-0.5">${plan.detalle}</p>
-              </div>
-              ${
-                plan.ahorro
-                  ? `<span class="shrink-0 inline-flex items-center rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 px-2.5 py-1 text-[11px] font-semibold text-[#E5C158]">
-                      Ahorrás ${formatPrice(plan.ahorro)}
-                    </span>`
-                  : ""
-              }
-            </div>
-            <div class="pt-3 border-t border-[#262626] flex items-baseline justify-between gap-3">
-              <span class="font-display text-2xl sm:text-3xl font-bold text-[#D4AF37]">
-                ${formatPrice(plan.precioTotal)}
-              </span>
-              <span class="text-xs sm:text-sm font-medium text-[#D4D4D4] bg-[#202020] px-2.5 py-1 rounded-md border border-[#2E2E2E]">
-                ${formatPrice(plan.precioUnitario)} c/u
-              </span>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
-
-    const wonomaLink = nivel.wonomaUrl || (config.enlaces && config.enlaces.wonoma) || "https://puebloesther.wonoma.com";
+    const wonomaLink =
+      nivel.wonomaUrl || (config.enlaces && config.enlaces.wonoma) || "https://puebloesther.wonoma.com";
 
     panelEl.setAttribute("aria-labelledby", "tab-" + nivel.id);
     panelEl.innerHTML = `
       <div class="tab-panel-animate">
-        <!-- Cabecera del barbero seleccionado -->
+        <!-- Cabecera del nivel seleccionado -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-5 mb-2 border-b border-[#262626]">
           <div>
             <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
@@ -203,37 +173,28 @@
           </p>
         </div>
 
-        <!-- Lista de servicios individuales -->
+        <!-- Lista de servicios del nivel -->
         <ul class="divide-y divide-[#262626]" aria-label="Servicios individuales ${nivel.tituloTab}">
           ${serviciosHtml}
         </ul>
 
-        <!-- Bloque destacado de Planes Prepagos -->
-        <div class="mt-8 rounded-2xl border border-[#D4AF37]/60 bg-[#121212] p-5 sm:p-7">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30" aria-hidden="true">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </span>
-              <div>
-                <h4 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wider text-[#F5F5F5]">
-                  Planes Prepagos
-                </h4>
-                <p class="text-xs sm:text-sm text-[#A3A3A3]">
-                  Pagás 4 servicios juntos, ahorrás y congelás tu precio.
-                </p>
-              </div>
-            </div>
+        <!-- Servicios adicionales (todos los niveles) -->
+        ${
+          adicionalesHtml
+            ? `
+          <div class="mt-6 pt-5 border-t border-[#262626]">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] mb-1">
+              Servicios adicionales (todos los niveles)
+            </p>
+            <ul class="divide-y divide-[#262626]" aria-label="Servicios adicionales">
+              ${adicionalesHtml}
+            </ul>
           </div>
+        `
+            : ""
+        }
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${planesHtml}
-          </div>
-        </div>
-
-        <!-- CTA principal del barbero -->
+        <!-- CTA principal del nivel -->
         <div class="mt-7">
           <a
             href="${wonomaLink}"
@@ -254,6 +215,265 @@
         </div>
       </div>
     `;
+  }
+
+  /* --------------------------------------------------------------------------
+     4. MEMBRESÍAS: PASE ILIMITADO + MEMBRESÍAS DIRECTOR
+     -------------------------------------------------------------------------- */
+  function renderMemberships() {
+    if (!membershipsEl || !config || !config.membresias) return;
+
+    const pv = config.membresias.paseIlimitado;
+    const dir = config.membresias.director;
+    const defaultWonoma = (config.enlaces && config.enlaces.wonoma) || "https://puebloesther.wonoma.com";
+    const waNumber = (config.enlaces && config.enlaces.whatsappNumero) || "5493402595364";
+
+    const pvOptionsHtml = pv.opciones
+      .map(function (opt) {
+        return `
+          <div class="rounded-xl border border-[#D4AF37]/45 bg-[#0D0D0D] p-5 flex flex-col justify-between gap-3">
+            <div>
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37] mb-1">
+                ${opt.badge || "Membresía"}
+              </span>
+              <h4 class="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#F5F5F5] leading-snug">
+                ${opt.nombre}
+              </h4>
+            </div>
+            <div class="pt-3 border-t border-[#262626] flex items-baseline gap-1.5">
+              <span class="font-display text-3xl sm:text-4xl font-bold text-[#D4AF37]">
+                ${formatPrice(opt.precioMensual)}
+              </span>
+              <span class="text-xs sm:text-sm font-medium text-[#A3A3A3]">
+                ${opt.periodo || "/ mes"}
+              </span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const pvPointsHtml = pv.puntos
+      .map(function (punto) {
+        return `
+          <li class="flex items-start gap-3 text-sm text-[#D4D4D4] leading-relaxed">
+            <span class="mt-0.5 shrink-0 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#D4AF37]" aria-hidden="true">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </span>
+            <span>${punto}</span>
+          </li>
+        `;
+      })
+      .join("");
+
+    const pvCondicionesHtml = pv.condiciones
+      .map(function (cond) {
+        return `
+          <div class="rounded-lg border border-[#262626] bg-[#141414] p-3.5 sm:p-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#D4AF37] mb-1">
+              ${cond.titulo}
+            </p>
+            <p class="text-xs sm:text-sm text-[#A3A3A3] leading-relaxed">
+              ${cond.texto}
+            </p>
+          </div>
+        `;
+      })
+      .join("");
+
+    const dirPlansHtml = dir.planes
+      .map(function (plan) {
+        return `
+          <div class="rounded-xl border border-[#D4AF37]/45 plan-card-glow p-5 sm:p-6 flex flex-col justify-between gap-4 transition-colors duration-200 hover:border-[#D4AF37]">
+            <div>
+              <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37] mb-1.5">
+                ${plan.badge || "Membresía Director"}
+              </span>
+              <h4 class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                ${plan.nombre}
+              </h4>
+              <p class="text-sm text-[#A3A3A3] mt-1.5 leading-relaxed">${plan.detalle}</p>
+            </div>
+            <div class="pt-3 border-t border-[#262626] flex items-baseline gap-1.5">
+              <span class="font-display text-3xl font-bold text-[#D4AF37]">
+                ${formatPrice(plan.precioMensual)}
+              </span>
+              <span class="text-xs sm:text-sm font-medium text-[#A3A3A3]">
+                ${plan.periodo || "/ mes"}
+              </span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    const waPaseHref =
+      "https://wa.me/" +
+      waNumber +
+      "?text=" +
+      encodeURIComponent("Hola! Quiero consultar para activar el Pase Ilimitado.");
+
+    membershipsEl.innerHTML = `
+      <div class="space-y-8">
+        <!-- Encabezado bloque Membresías -->
+        <div class="text-center max-w-2xl mx-auto">
+          <span class="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37] mb-2">
+            Membresías Mensuales
+          </span>
+          <h3 class="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-[#F5F5F5]">
+            Mantené tu estilo impecable todo el mes
+          </h3>
+          <p class="mt-2.5 text-sm sm:text-base text-[#A3A3A3]">
+            Elegí entre el Pase Ilimitado con nuestro equipo o una membresía mensual fija con Nacho.
+          </p>
+        </div>
+
+        <!-- A) PASE ILIMITADO -->
+        <article class="rounded-2xl border-2 border-[#D4AF37]/75 plan-card-glow p-5 sm:p-8 shadow-2xl shadow-black/50">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-5 border-b border-[#262626]">
+            <div>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37] mb-2">
+                <span class="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true"></span>
+                ${pv.etiqueta}
+              </span>
+              <h4 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+                ${pv.titulo}
+              </h4>
+              <p class="text-sm text-[#D4AF37]/90 font-medium mt-1">
+                ${pv.subtitulo}
+              </p>
+            </div>
+            ${
+              pv.cuposBadge
+                ? `<div class="shrink-0">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-[#D4AF37] bg-[#D4AF37]/15 px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#E5C158] shadow-sm shadow-[#D4AF37]/15">
+                      <span class="h-2 w-2 rounded-full bg-[#D4AF37] animate-pulse" aria-hidden="true"></span>
+                      <span>${pv.cuposBadge}</span>
+                    </span>
+                  </div>`
+                : ""
+            }
+          </div>
+
+          <!-- Precios del Pase Ilimitado -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${pvOptionsHtml}
+          </div>
+
+          <!-- 4 puntos clave -->
+          <ul class="mt-6 space-y-3" aria-label="Beneficios del Pase Ilimitado">
+            ${pvPointsHtml}
+          </ul>
+
+          <!-- Botón principal Wonoma + consulta rápida WhatsApp -->
+          <div class="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <a
+              href="${pv.wonomaUrl || defaultWonoma}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="Schedule"
+              data-track-label="Pase Ilimitado Wonoma"
+              class="flex-1 inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base tracking-[0.08em] uppercase px-6 py-4 transition-all duration-200 shadow-lg shadow-[#D4AF37]/20"
+            >
+              <span>${pv.ctaTexto}</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+            <a
+              href="${waPaseHref}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="Contact"
+              data-track-label="Consulta Pase Ilimitado WhatsApp"
+              class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#262626] hover:border-[#D4AF37]/60 bg-[#0D0D0D] hover:bg-[#1A1A1A] text-[#F5F5F5] text-sm font-semibold px-5 py-4 transition-colors whitespace-nowrap"
+            >
+              <span>Consultar por WhatsApp</span>
+            </a>
+          </div>
+
+          <!-- Acordeón desplegable de condiciones -->
+          <div class="mt-4 pt-4 border-t border-[#262626]">
+            <button
+              id="pase-ilimitado-accordion-btn"
+              type="button"
+              aria-expanded="false"
+              aria-controls="pase-ilimitado-accordion-panel"
+              class="w-full flex items-center justify-between gap-3 rounded-xl border border-[#262626] bg-[#0D0D0D]/80 hover:border-[#D4AF37]/50 px-4 py-3 text-left text-xs sm:text-sm font-semibold text-[#D4D4D4] hover:text-[#F5F5F5] transition-colors"
+            >
+              <span>${pv.condicionesTitulo}</span>
+              <svg
+                id="pase-ilimitado-accordion-chevron"
+                class="w-4 h-4 text-[#D4AF37] shrink-0 transition-transform duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2.2"
+                aria-hidden="true"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+            <div id="pase-ilimitado-accordion-panel" class="hidden mt-3 space-y-2.5">
+              ${pvCondicionesHtml}
+            </div>
+          </div>
+        </article>
+
+        <!-- B) MEMBRESÍAS DIRECTOR (NACHO) -->
+        <article class="rounded-2xl border border-[#262626] bg-[#0D0D0D] p-5 sm:p-8 shadow-2xl shadow-black/40">
+          <div class="pb-5 border-b border-[#262626]">
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37] mb-1.5">
+              ${dir.etiqueta}
+            </span>
+            <h4 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F5F5]">
+              ${dir.titulo}
+            </h4>
+            <p class="text-sm text-[#A3A3A3] mt-1">
+              ${dir.subtitulo}
+            </p>
+          </div>
+
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${dirPlansHtml}
+          </div>
+
+          <div class="mt-6">
+            <a
+              href="${dir.wonomaUrl || defaultWonoma}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="Schedule"
+              data-track-label="Membresías Director Wonoma"
+              class="w-full inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] active:scale-[0.99] text-[#0D0D0D] font-bold text-sm sm:text-base tracking-[0.08em] uppercase px-6 py-4 transition-all duration-200 shadow-lg shadow-[#D4AF37]/15"
+            >
+              <span>${dir.ctaTexto}</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+              </svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    `;
+
+    // Interacción del acordeón "Ver condiciones de uso y cancelaciones"
+    const accBtn = document.getElementById("pase-ilimitado-accordion-btn");
+    const accPanel = document.getElementById("pase-ilimitado-accordion-panel");
+    const accChevron = document.getElementById("pase-ilimitado-accordion-chevron");
+
+    if (accBtn && accPanel) {
+      accBtn.addEventListener("click", function () {
+        const isHidden = accPanel.classList.contains("hidden");
+        accPanel.classList.toggle("hidden", !isHidden);
+        accBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
+        if (accChevron) {
+          accChevron.classList.toggle("rotate-180", isHidden);
+        }
+      });
+    }
   }
 
   function selectTier(tierId) {
@@ -300,12 +520,13 @@
     }
   });
 
-  // Render inicial de pestañas y contenido
+  // Render inicial de pestañas, servicios individuales y membresías
   renderTabs();
   renderPanel(activeTierId);
+  renderMemberships();
 
   /* --------------------------------------------------------------------------
-     4. MENÚ MÓVIL Y NAVBAR SCROLL
+     5. MENÚ MÓVIL Y NAVBAR SCROLL
      -------------------------------------------------------------------------- */
   const navbar = document.getElementById("navbar");
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
@@ -355,7 +576,7 @@
   onScrollNavbar();
 
   /* --------------------------------------------------------------------------
-     5. FALLBACK ELEGANTE PARA IMÁGENES AÚN NO SUBIDAS
+     6. FALLBACK ELEGANTE PARA IMÁGENES AÚN NO SUBIDAS
      -------------------------------------------------------------------------- */
   function attachImageFallbacks() {
     const images = document.querySelectorAll("img[data-fallback]");
@@ -402,7 +623,7 @@
   attachImageFallbacks();
 
   /* --------------------------------------------------------------------------
-     6. RESALTADO DEL DÍA ACTUAL EN HORARIOS
+     7. RESALTADO DEL DÍA ACTUAL EN HORARIOS
      -------------------------------------------------------------------------- */
   function highlightTodaySchedule() {
     const day = new Date().getDay(); // 0: Dom, 1: Lun, 2-5: Mar-Vie, 6: Sab
@@ -424,7 +645,7 @@
   highlightTodaySchedule();
 
   /* --------------------------------------------------------------------------
-     7. ANIMACIÓN SUTIL AL HACER SCROLL (INTERSECTION OBSERVER)
+     8. ANIMACIÓN SUTIL AL HACER SCROLL (INTERSECTION OBSERVER)
      -------------------------------------------------------------------------- */
   const revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && revealEls.length > 0) {
@@ -450,7 +671,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     8. AÑO DINÁMICO EN EL FOOTER
+     9. AÑO DINÁMICO EN EL FOOTER
      -------------------------------------------------------------------------- */
   const yearEl = document.getElementById("current-year");
   if (yearEl) {
